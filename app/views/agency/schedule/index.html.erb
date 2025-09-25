@@ -1,0 +1,1059 @@
+<div class="p-4 sm:p-6">
+  <!-- Breadcrumb -->
+  <nav class="mb-2 text-sm text-gray-500">
+    <a href="/agency/dashboard" class="hover:underline">Dashboard</a>
+    <span class="mx-1">/</span>
+    <span class="font-medium text-gray-700">Schedule</span>
+  </nav>
+  
+  <!-- Page Title -->
+  <h1 class="mb-1 text-xl sm:text-2xl font-bold">Schedule</h1>
+  <p class="mb-6 text-gray-500">Manage bookings, meetings, and appointments</p>
+
+  <!-- Global Filter Controls -->
+  <div class="bg-white rounded-lg shadow border border-gray-100 p-4 mb-6">
+    <div class="flex flex-col gap-4">
+      <!-- Date Navigation -->
+      <div class="flex items-center justify-center space-x-3">
+        <%= link_to schedule_navigation_path(:prev, @view, @filter, @selected_date), 
+            class: "text-gray-500 hover:text-gray-700 transition-colors p-1" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        <% end %>
+        
+        <span class="text-sm sm:text-base font-semibold text-gray-900 text-center">
+          <%= @selected_date.strftime("%A, %B %d, %Y") %>
+        </span>
+        
+        <%= link_to schedule_navigation_path(:next, @view, @filter, @selected_date), 
+            class: "text-gray-500 hover:text-gray-700 transition-colors p-1" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        <% end %>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <!-- View Type Filters -->
+        <div class="flex flex-wrap justify-center">
+          <%= link_to "Normal", schedule_path_for(view: 'normal', filter: @filter), 
+              class: "px-3 py-1.5 text-sm font-medium rounded-l #{@view == 'normal' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+          <%= link_to "Vertical", schedule_path_for(view: 'vertical', filter: @filter), 
+              class: "px-3 py-1.5 text-sm font-medium #{@view == 'vertical' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+          <%= link_to "Horizontal", schedule_path_for(view: 'horizontal', filter: @filter), 
+              class: "px-3 py-1.5 text-sm font-medium #{@view == 'horizontal' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+          <%= link_to "List", schedule_path_for(view: 'list', filter: @filter), 
+              class: "px-3 py-1.5 text-sm font-medium #{@view == 'list' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+          <%= link_to "Map", schedule_path_for(view: 'map', filter: @filter), 
+              class: "px-3 py-1.5 text-sm font-medium rounded-r #{@view == 'map' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+        </div>
+        
+        <!-- Time Range Filters -->
+        <div class="flex justify-center">
+          <%= link_to "Day", schedule_path_for(view: @view, filter: 'day', date: @selected_date.strftime("%Y-%m-%d")), 
+              class: "px-3 py-1.5 text-sm font-medium rounded-l #{@filter == 'day' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+          <%= link_to "Week", schedule_path_for(view: @view, filter: 'week'), 
+              class: "px-3 py-1.5 text-sm font-medium #{@filter == 'week' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+          <%= link_to "Month", schedule_path_for(view: @view, filter: 'month'), 
+              class: "px-3 py-1.5 text-sm font-medium rounded-r #{@filter == 'month' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if @view == 'list' %>
+    <div class="bg-white rounded-2xl shadow p-4 sm:p-6">
+      <!-- Desktop Table View -->
+      <div class="hidden lg:block overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Service Date</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Booking Details</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer/Service Location</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Frequency</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Also Assigned To</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white">
+            <% if @todays_bookings && @todays_bookings.any? %>
+              <% @todays_bookings.each do |booking| %>
+              <tr class="hover:bg-gray-50 border-b border-gray-200">
+                <td class="px-6 py-4 text-sm text-gray-900 align-top">
+                  <%= booking.scheduled_date&.strftime('%Y-%m-%d') %> <br>
+                  <% if booking.scheduled_hour.present? && booking.scheduled_minute.present? %>
+                    <% start_time = Time.parse("#{booking.scheduled_hour}:#{booking.scheduled_minute}") %>
+                    <%= start_time.strftime("%I:%M%p") %>
+                    -
+                    <% if booking.duration_option.present? %>
+                      <% begin %>
+                        <% end_time = start_time + booking.duration_option.to_i.hours %>
+                        <%= end_time.strftime("%I:%M%p") %>
+                      <% rescue %>
+                        <%= start_time.strftime("%I:%M%p") %>
+                      <% end %>
+                    <% else %>
+                      <%= start_time.strftime("%I:%M%p") %>
+                    <% end %>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900 align-top">
+                  <div class="font-semibold"><%= booking.service&.name || 'Booking' %></div>
+                  <div class="text-xs text-gray-700">Customer Notes: No Notes</div>
+                  <div class="text-xs text-gray-700">Admin Notes: <%= booking.price_adjustment_comment.present? ? booking.price_adjustment_comment : 'No Notes' %></div>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900 align-top">
+                  <div class="font-semibold"><%= booking.customer&.display_name %></div>
+                  <% if booking.customer&.created_at&.to_date == Date.current %>
+                    <span class="text-xs text-green-700 bg-green-100 rounded px-2 py-0.5 ml-1">new customer</span>
+                  <% end %>
+                  <div class="text-xs text-gray-700"><%= [booking.where_address, booking.where_city, booking.where_state, booking.where_zip].compact.join(', ') %></div>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900 align-top">
+                  <% if booking.frequency_of_service != 'one_time' %>
+                    <span class="text-xs bg-blue-100 text-blue-700 rounded px-2 py-0.5 mr-1">Recurring</span>
+                  <% end %>
+                  <% if booking.frequency_of_service.present? %>
+                    <span class="text-xs bg-purple-100 text-purple-700 rounded px-2 py-0.5"><%= booking.frequency_of_service.titleize %></span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900 align-top">
+                  <%= booking.cleaner&.display_name || 'Unassigned' %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900 align-top">
+                  <button class="bg-blue-500 hover:bg-blue-700 text-white px-4 py-1.5 rounded transition">Assign</button>
+                </td>
+              </tr>
+            <% end %>
+            <% else %>
+              <tr>
+                <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
+                  No bookings found for the selected time period.
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View -->
+      <div class="lg:hidden space-y-4">
+        <% if @todays_bookings && @todays_bookings.any? %>
+          <% @todays_bookings.each do |booking| %>
+            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h3 class="font-semibold text-gray-900"><%= booking.service&.name || 'Booking' %></h3>
+                  <p class="text-sm text-gray-600"><%= booking.customer&.display_name %></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <% if booking.frequency_of_service != 'one_time' %>
+                    <span class="text-xs bg-blue-100 text-blue-700 rounded px-2 py-1">Recurring</span>
+                  <% end %>
+                  <% if booking.customer&.created_at&.to_date == Date.current %>
+                    <span class="text-xs text-green-700 bg-green-100 rounded px-2 py-1">new customer</span>
+                  <% end %>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-4 text-sm mb-3">
+                <div>
+                  <span class="text-gray-500">Date:</span>
+                  <p class="font-medium"><%= booking.scheduled_date&.strftime('%Y-%m-%d') %></p>
+                </div>
+                <div>
+                  <span class="text-gray-500">Time:</span>
+                  <p class="font-medium">
+                    <% if booking.scheduled_hour.present? && booking.scheduled_minute.present? %>
+                      <% start_time = Time.parse("#{booking.scheduled_hour}:#{booking.scheduled_minute}") %>
+                      <%= start_time.strftime("%I:%M%p") %>
+                      -
+                      <% if booking.duration_option.present? %>
+                        <% begin %>
+                          <% end_time = start_time + booking.duration_option.to_i.hours %>
+                          <%= end_time.strftime("%I:%M%p") %>
+                        <% rescue %>
+                          <%= start_time.strftime("%I:%M%p") %>
+                        <% end %>
+                      <% else %>
+                        <%= start_time.strftime("%I:%M%p") %>
+                      <% end %>
+                    <% else %>
+                      N/A
+                    <% end %>
+                  </p>
+                </div>
+                <div>
+                  <span class="text-gray-500">Location:</span>
+                  <p class="font-medium text-xs"><%= [booking.where_address, booking.where_city, booking.where_state, booking.where_zip].compact.join(', ') %></p>
+                </div>
+                <div>
+                  <span class="text-gray-500">Assigned:</span>
+                  <p class="font-medium"><%= booking.cleaner&.display_name || 'Unassigned' %></p>
+                </div>
+              </div>
+              
+              <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+                <div class="text-xs text-gray-500">
+                  <% if booking.frequency_of_service.present? %>
+                    <%= booking.frequency_of_service.titleize %>
+                  <% end %>
+                </div>
+                <button class="bg-blue-500 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm transition">Assign</button>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="text-center py-8 text-gray-500">
+            <i data-lucide="calendar-x" class="w-12 h-12 mx-auto mb-4 text-gray-300"></i>
+            <p>No bookings found for the selected time period.</p>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex flex-col sm:flex-row items-center justify-between mt-4 text-sm text-gray-500 gap-4">
+        <div class="text-center sm:text-left">
+          <% if @todays_bookings && @todays_bookings.respond_to?(:total_count) %>
+            Showing <%= @todays_bookings.offset_value + 1 %>-<%= [@todays_bookings.offset_value + @todays_bookings.limit_value, @todays_bookings.total_count].min %> of <%= @todays_bookings.total_count %> bookings
+          <% elsif @todays_bookings %>
+            <%= @todays_bookings.count %> booking<%= 's' unless @todays_bookings.count == 1 %>
+          <% else %>
+            0 bookings
+          <% end %>
+        </div>
+        <div>
+          <% if @todays_bookings && @todays_bookings.respond_to?(:total_count) && @todays_bookings.total_count > 0 && @todays_bookings.respond_to?(:current_page) %>
+            <!-- Custom Pagination -->
+            <div class="flex items-center space-x-1 sm:space-x-2">
+              <% if @todays_bookings.prev_page %>
+                <%= link_to "Previous", schedule_path_for(view: @view, filter: @filter, date: @filter == 'day' ? @selected_date.strftime("%Y-%m-%d") : nil) + "?page=#{@todays_bookings.prev_page}", 
+                    class: "px-2 sm:px-3 py-1 text-sm text-gray-500 hover:text-gray-700 border border-gray-300 rounded" %>
+              <% end %>
+              
+              <% (1..@todays_bookings.total_pages).each do |page| %>
+                <% if page == @todays_bookings.current_page %>
+                  <span class="px-2 sm:px-3 py-1 text-sm bg-blue-100 text-blue-700 border border-blue-300 rounded">
+                    <%= page %>
+                  </span>
+                <% else %>
+                  <%= link_to page, schedule_path_for(view: @view, filter: @filter, date: @filter == 'day' ? @selected_date.strftime("%Y-%m-%d") : nil) + "?page=#{page}", 
+                      class: "px-2 sm:px-3 py-1 text-sm text-gray-500 hover:text-gray-700 border border-gray-300 rounded" %>
+                <% end %>
+              <% end %>
+              
+              <% if @todays_bookings.next_page %>
+                <%= link_to "Next", schedule_path_for(view: @view, filter: @filter, date: @filter == 'day' ? @selected_date.strftime("%Y-%m-%d") : nil) + "?page=#{@todays_bookings.next_page}", 
+                    class: "px-2 sm:px-3 py-1 text-sm text-gray-500 hover:text-gray-700 border border-gray-300 rounded" %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% elsif @view == 'horizontal' %>
+    <!-- Horizontal View -->
+    <div class="bg-white rounded-lg shadow border border-gray-100 p-4">
+      <!-- Custom Horizontal Schedule -->
+      <div class="mb-4">
+        <h3 class="text-lg font-semibold text-gray-900 text-center">
+          <% case @filter %>
+          <% when 'day' %>
+            <%= @selected_date.strftime("%A, %B %d, %Y") %>
+          <% when 'week' %>
+            Week of <%= @selected_date.beginning_of_week(:monday).strftime("%B %d, %Y") %>
+          <% when 'month' %>
+            <%= @selected_date.strftime("%B %Y") %>
+          <% end %>
+        </h3>
+      </div>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <!-- Header Row with Time Slots -->
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="w-32 p-3 text-left text-sm font-semibold text-gray-700 border-r border-gray-200">
+                Team Members
+              </th>
+              <% (6..23).each do |hour| %>
+                <th class="p-3 text-center text-sm font-semibold text-gray-700 border-r border-gray-200">
+                  <%= hour == 12 ? '12pm' : hour > 12 ? "#{hour-12}pm" : "#{hour}am" %>
+                </th>
+              <% end %>
+            </tr>
+          </thead>
+          
+          <!-- Team Member Rows -->
+          <tbody>
+            <% @cleaners.each do |cleaner| %>
+              <tr class="border-b border-gray-100">
+                <!-- Team Member Name -->
+                <td class="w-32 p-3 text-sm font-semibold text-white bg-gray-600 border-r border-gray-200">
+                  <%= cleaner.display_name %>
+                </td>
+                
+                <!-- Time Slot Columns -->
+                <% (6..23).each do |hour| %>
+                  <td class="p-2 border-r border-gray-200 relative" style="height: 60px;">
+                    <% 
+                      # Find bookings for this cleaner and hour
+                      hour_bookings = @todays_bookings.select do |b| 
+                        b.cleaner_id == cleaner.id && 
+                        b.scheduled_hour.present? && 
+                        b.scheduled_hour.to_i == hour &&
+                        b.scheduled_date == @selected_date
+                      end
+                    %>
+                    
+                    <% if hour_bookings.any? %>
+                      <% hour_bookings.each do |booking| %>
+                        <div class="text-sm font-medium text-gray-900 cursor-pointer hover:bg-gray-50 p-1 rounded"
+                             onclick="showBookingModal(<%= booking.id %>)">
+                          <%= booking.customer&.display_name || 'Booking' %>
+                        </div>
+                      <% end %>
+                    <% else %>
+                      <div class="text-sm text-gray-400">Available Time</div>
+                    <% end %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  <% elsif @view == 'vertical' %>
+    <!-- Vertical View -->
+    <div class="bg-white rounded-lg shadow border border-gray-100 p-4">
+      <!-- Custom Resource Table View with FullCalendar Styling -->
+      <div class="mb-4">
+        <h3 class="text-lg font-semibold text-gray-900 text-center">
+          <% case @filter %>
+          <% when 'day' %>
+            <%= @selected_date.strftime("%A, %B %d, %Y") %>
+          <% when 'week' %>
+            Week of <%= @selected_date.beginning_of_week(:monday).strftime("%B %d, %Y") %>
+          <% when 'month' %>
+            <%= @selected_date.strftime("%B %Y") %>
+          <% end %>
+        </h3>
+      </div>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+          <!-- Header Row with Team Members -->
+          <thead>
+            <tr class="bg-gray-700 text-white">
+              <th class="w-24 p-3 text-left text-sm font-semibold border-r border-gray-600" style="background-color: #374151;">
+                Team Members
+              </th>
+              <% @cleaners.each do |cleaner| %>
+                <th class="p-3 text-center text-sm font-semibold border-r border-gray-600" style="background-color: #374151;">
+                  <%= cleaner.display_name %>
+                </th>
+              <% end %>
+            </tr>
+          </thead>
+          
+          <!-- Time Slots -->
+          <tbody>
+            <% (7..20).each do |hour| %>
+              <tr class="border-b border-gray-200">
+                <!-- Time Label -->
+                <td class="w-24 p-2 text-sm font-medium text-gray-600 bg-gray-50 border-r border-gray-200" style="background-color: #f9fafb; color: #4b5563;">
+                  <%= hour == 12 ? '12pm' : hour > 12 ? "#{hour-12}pm" : "#{hour}am" %>
+                </td>
+                
+                <!-- Team Member Columns -->
+                <% @cleaners.each do |cleaner| %>
+                  <td class="p-1 border-r border-gray-200 relative" style="height: 80px; background-color: #ffffff;">
+                    <% 
+                      # Find bookings for this cleaner and hour
+                      hour_bookings = @todays_bookings.select do |b| 
+                        b.cleaner_id == cleaner.id && 
+                        b.scheduled_hour.present? && 
+                        b.scheduled_hour.to_i == hour &&
+                        b.scheduled_date == @selected_date
+                      end
+                    %>
+                    
+                    <% hour_bookings.each do |booking| %>
+                      <% 
+                        start_time = booking.scheduled_hour.to_i
+                        start_minute = booking.scheduled_minute.to_i
+                        duration_hours = booking.duration_option.present? ? booking.duration_option.to_f : 2.0
+                        end_time = start_time + duration_hours.to_i
+                        end_minute = start_minute
+                        
+                        # Format times
+                        start_str = "#{start_time.to_s.rjust(2, '0')}:#{start_minute.to_s.rjust(2, '0')}"
+                        end_str = "#{end_time.to_s.rjust(2, '0')}:#{end_minute.to_s.rjust(2, '0')}"
+                      %>
+                      <div class="text-white p-2 rounded text-xs cursor-pointer transition-colors"
+                           onclick="showBookingModal(<%= booking.id %>)"
+                           style="margin: 1px; height: 100%; background-color: #3b82f6; border: 1px solid #1d4ed8; border-radius: 4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"
+                           onmouseover="this.style.backgroundColor='#2563eb'"
+                           onmouseout="this.style.backgroundColor='#3b82f6'">
+                        <div class="font-semibold mb-1" style="color: #bfdbfe; font-size: 10px;"><%= start_str %> - <%= end_str %></div>
+                        <div class="font-semibold mb-1" style="color: #ffffff; font-size: 11px;"><%= booking.service&.name || 'Booking' %></div>
+                        <div class="mb-1" style="color: rgba(255, 255, 255, 0.9); font-size: 10px;"><%= booking.customer&.display_name %></div>
+                        <div style="color: rgba(255, 255, 255, 0.8); font-size: 9px;"><%= [booking.where_address, booking.where_city, booking.where_state, booking.where_zip].compact.join(', ') %></div>
+                      </div>
+                    <% end %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% else %>
+    <!-- Existing Map/Card/Other views here -->
+    <div class="bg-white rounded-2xl shadow p-4 sm:p-6">
+      
+      <!-- Main Content: Map + Calendar/Appointments -->
+      <div class="grid grid-cols-1 <%= @view == 'map' ? 'lg:grid-cols-2' : 'lg:grid-cols-1' %>">
+        <!-- Map (only shown when Map view is selected) -->
+        <% if @view == 'map' %>
+          <div class="col-span-1 min-h-[500px] rounded-xl border border-gray-100">
+            <div id="schedule-map" style="height: 500px; width: 100%;"></div>
+          </div>
+        <% end %>
+        
+        <!-- Calendar/Appointments Content -->
+        <div class="<%= @view == 'map' ? 'col-span-1' : 'col-span-1' %>">
+          <% if @view == 'normal' %>
+            <!-- FullCalendar View -->
+            <div class="bg-white rounded-lg shadow border border-gray-100 p-4">
+              <div id="calendar" style="min-height: 400px;"></div>
+            </div>
+          <% else %>
+            <!-- Appointments List (for other view types) -->
+            <div class="border border-gray-100 p-4">
+              <div class="mb-2 font-semibold text-lg">
+                <% case @filter %>
+                <% when 'day' %>
+                  Today's Appointments
+                <% when 'week' %>
+                  This Week's Appointments
+                <% when 'month' %>
+                  This Month's Appointments
+                <% end %>
+              </div>
+              <div class="mb-2 text-sm text-gray-400">
+                <% if @view == 'map' %>
+                  Select a location on the map to view details
+                <% else %>
+                  Click on a booking to view details
+                <% end %>
+              </div>
+              <div class="flex flex-col gap-2">
+                <% @todays_bookings.each do |booking| %>
+                  <div class="bg-white rounded-lg shadow border border-gray-200 overflow-hidden" data-booking-id="<%= booking.id %>">
+                    <!-- Collapsed View -->
+                    <div class="px-4 py-3 cursor-pointer booking-summary" onclick="toggleBookingDetails(<%= booking.id %>)">
+                      <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                          <div class="font-bold text-sm"><%= booking.service&.name || 'Booking' %></div>
+                          <div class="text-xs text-gray-700"><%= booking.customer&.display_name %></div>
+                          <% if @filter != 'day' && booking.scheduled_date %>
+                            <div class="text-xs text-gray-600 font-medium">
+                              <%= booking.scheduled_date.strftime("%A, %B %d") %>
+                            </div>
+                          <% end %>
+                          <div class="text-xs text-gray-500">
+                            <%= [booking.where_address, booking.where_city, booking.where_state, booking.where_zip].compact.join(', ') %>
+                          </div>
+                        </div>
+                        <div class="text-xs text-gray-400 ml-4">
+                          <% if booking.scheduled_hour.present? && booking.scheduled_minute.present? && booking.scheduled_hour.to_s.strip != "" && booking.scheduled_minute.to_s.strip != "" %>
+                            <% start_time = "%02d:%02d" % [booking.scheduled_hour.to_i, booking.scheduled_minute.to_i] %>
+                            <% if booking.duration_option.present? %>
+                              <% begin %>
+                                <% end_time = Time.parse("#{booking.scheduled_hour}:#{booking.scheduled_minute}") + booking.duration_option.to_i.hours %>
+                                <% end_time_str = end_time.strftime("%H:%M") %>
+                                <%= start_time %> - <%= end_time_str %>
+                              <% rescue %>
+                                <%= start_time %>
+                              <% end %>
+                            <% else %>
+                              <%= start_time %>
+                            <% end %>
+                          <% else %>
+                            N/A
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Expanded Details (Hidden by default) -->
+                    <div class="booking-details hidden px-4 pb-3 border-t border-gray-100" id="details-<%= booking.id %>">
+                      <div class="pt-3 space-y-2">
+                        <!-- Date -->
+                        <div class="flex items-center text-sm text-gray-700">
+                          <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                          </svg>
+                          <%= booking.scheduled_date&.strftime("%Y-%m-%d") || "N/A" %>
+                        </div>
+
+                        <!-- Time and Duration -->
+                        <div class="flex items-center text-sm text-gray-700">
+                          <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                          </svg>
+                          <% if booking.scheduled_hour.present? && booking.scheduled_minute.present? && booking.scheduled_hour.to_s.strip != "" && booking.scheduled_minute.to_s.strip != "" %>
+                            <% start_time = "%02d:%02d" % [booking.scheduled_hour.to_i, booking.scheduled_minute.to_i] %>
+                            <% if booking.duration_option.present? %>
+                              <% begin %>
+                                <% end_time = Time.parse("#{booking.scheduled_hour}:#{booking.scheduled_minute}") + booking.duration_option.to_i.hours %>
+                                <% end_time_str = end_time.strftime("%H:%M") %>
+                                <% duration_hours = booking.duration_option.to_f %>
+                                <%= start_time %> - <%= end_time_str %> (<%= duration_hours %> hours)
+                              <% rescue %>
+                                <%= start_time %>
+                              <% end %>
+                            <% else %>
+                              <%= start_time %>
+                            <% end %>
+                          <% else %>
+                            N/A
+                          <% end %>
+                        </div>
+
+                        <!-- Customer -->
+                        <div class="flex items-center text-sm text-gray-700">
+                          <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                          </svg>
+                          <%= booking.customer&.display_name || "N/A" %>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="flex items-start text-sm text-gray-700">
+                          <svg class="w-4 h-4 mr-2 mt-0.5 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          </svg>
+                          <span><%= [booking.where_address, booking.where_city, booking.where_state, booking.where_zip].compact.join(', ') %></span>
+                        </div>
+
+                        <!-- Assigned Personnel -->
+                        <div class="flex items-center text-sm text-gray-700">
+                          <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                          </svg>
+                          Assigned to: <%= booking.cleaner&.display_name || "Unassigned" %>
+                        </div>
+                      </div>
+
+                      <!-- Close Details Button -->
+                      <button class="w-full mt-3 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors" onclick="closeBookingDetails(<%= booking.id %>)">
+                        Close Details
+                      </button>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<!-- FullCalendar Custom Styles -->
+<style>
+  /* Custom FullCalendar */
+  .fc {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  
+  .fc-toolbar-title {
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+    color: #1f2937 !important;
+  }
+  
+  .fc-button {
+    background-color: #3b82f6 !important;
+    border-color: #3b82f6 !important;
+    color: white !important;
+    font-weight: 500 !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 0.375rem !important;
+  }
+  
+  .fc-button:hover {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+  }
+  
+  .fc-button-active {
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+  }
+  
+  .fc-timegrid-slot {
+    height: 60px !important;
+  }
+  
+  .fc-timegrid-slot-label {
+    font-size: 0.875rem !important;
+    color: #6b7280 !important;
+    font-weight: 500 !important;
+  }
+  
+  .fc-event {
+    border-radius: 0.375rem !important;
+    border: none !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  .fc-event-main {
+    padding: 0.25rem !important;
+  }
+  
+  .fc-event-title {
+    font-size: 0.75rem !important;
+    line-height: 1.2 !important;
+  }
+  
+  .fc-col-header-cell {
+    background-color: #f9fafb !important;
+    border-color: #e5e7eb !important;
+  }
+  
+  .fc-col-header-cell-cushion {
+    color: #374151 !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+  }
+  
+  .fc-timegrid-axis {
+    background-color: #f9fafb !important;
+    border-color: #e5e7eb !important;
+  }
+  
+  .fc-timegrid-slot-lane {
+    border-color: #f3f4f6 !important;
+  }
+  
+  .fc-timegrid-now-indicator-line {
+    border-color: #ef4444 !important;
+  }
+  
+  .fc-timegrid-now-indicator-arrow {
+    border-color: #ef4444 !important;
+  }
+  
+  /* Vertical view specific styles */
+  .vertical-schedule-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  .vertical-schedule-table th,
+  .vertical-schedule-table td {
+    border: 1px solid #e5e7eb;
+    padding: 8px;
+    text-align: left;
+  }
+  
+  .vertical-schedule-table th {
+    background-color: #f9fafb;
+    font-weight: 600;
+    color: #374151;
+  }
+  
+  .vertical-schedule-table .time-column {
+    background-color: #f9fafb;
+    font-weight: 500;
+    color: #6b7280;
+    width: 80px;
+  }
+  
+  .vertical-schedule-table .booking-block {
+    background-color: #60a5fa;
+    color: white;
+    border-radius: 6px;
+    padding: 8px;
+    margin: 2px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .vertical-schedule-table .booking-block:hover {
+    background-color: #3b82f6;
+  }
+</style>
+
+<!-- FullCalendar and Leaflet Map JS -->
+<script>
+  // Shared booking data
+  var bookingData = <%= raw @todays_bookings.map { |b|
+    {
+      id: b.id,
+      service: b.service&.name,
+      customer: b.customer&.display_name,
+      address: [b.where_address, b.where_city, b.where_state, b.where_zip].compact.join(', '),
+      cleaner: b.cleaner&.display_name,
+      scheduled_hour: b.scheduled_hour,
+      scheduled_minute: b.scheduled_minute,
+      duration_option: b.duration_option,
+      scheduled_date: b.scheduled_date&.strftime("%Y-%m-%d")
+    }
+  }.to_json %>;
+
+  // Shared modal function
+  function showBookingModal(bookingId) {
+    var booking = bookingData.find(b => b.id === bookingId);
+    if (!booking) return;
+    
+    var startTime = booking.scheduled_hour.toString().padStart(2, '0') + ':' + booking.scheduled_minute.toString().padStart(2, '0');
+    var endTime = (booking.scheduled_hour + (booking.duration_option || 2)).toString().padStart(2, '0') + ':' + booking.scheduled_minute.toString().padStart(2, '0');
+    var duration = booking.duration_option || 2;
+    
+    var modalContent = `
+      <div class="fixed inset-0 bg-black/25 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-4 sm:p-6 max-w-md w-full mx-2 sm:mx-4">
+          <div class="flex justify-between items-start mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">Booking Details</h3>
+            <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="space-y-3">
+            <div><div class="text-sm font-medium text-gray-500">Service</div><div class="text-sm text-gray-900">${booking.service || 'N/A'}</div></div>
+            <div><div class="text-sm font-medium text-gray-500">Customer</div><div class="text-sm text-gray-900">${booking.customer || 'N/A'}</div></div>
+            <div><div class="text-sm font-medium text-gray-500">Time</div><div class="text-sm text-gray-900">${startTime} - ${endTime} (${duration} hours)</div></div>
+            <div><div class="text-sm font-medium text-gray-500">Address</div><div class="text-sm text-gray-900">${booking.address || 'N/A'}</div></div>
+            <div><div class="text-sm font-medium text-gray-500">Assigned To</div><div class="text-sm text-gray-900">${booking.cleaner || 'Unassigned'}</div></div>
+          </div>
+          <div class="mt-6 flex justify-end">
+            <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalContent);
+  }
+
+  // FullCalendar initialization
+  document.addEventListener('DOMContentLoaded', function() {
+    <% if @view == 'normal' %>
+      console.log('Initializing FullCalendar for normal view');
+      var calendarEl = document.getElementById('calendar');
+      if (calendarEl) {
+        console.log('Calendar element found');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: '<%= @filter == 'day' ? 'timeGridDay' : @filter == 'week' ? 'timeGridWeek' : 'dayGridMonth' %>',
+          headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: '<%= @filter == 'day' ? 'timeGridDay' : @filter == 'week' ? 'timeGridWeek' : 'dayGridMonth' %>'
+          },
+          height: 'auto',
+          slotMinTime: '06:00:00',
+          slotMaxTime: '20:00:00',
+          allDaySlot: false,
+          slotDuration: '00:30:00',
+          initialDate: '<%= @selected_date.strftime("%Y-%m-%d") %>',
+          events: function(info, successCallback, failureCallback) {
+            console.log('Fetching events for date range:', info.startStr, 'to', info.endStr);
+            fetch('<%= agency_schedule_events_path %>?start=' + info.startStr + '&end=' + info.endStr)
+              .then(response => response.json())
+              .then(data => {
+                console.log('Events fetched:', data); // Debug log
+                successCallback(data);
+              })
+              .catch(error => {
+                console.error('Error fetching events:', error);
+                failureCallback(error);
+              });
+          },
+          eventClick: function(info) {
+            var event = info.event;
+            var props = event.extendedProps;
+            
+            var startTime = event.start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            var endTime = event.end.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            var duration = Math.round((event.end - event.start) / (1000 * 60 * 60) * 10) / 10;
+            
+            var modalContent = `
+              <div class="fixed inset-0 bg-black/25 flex items-center justify-center z-50">
+                <div class="bg-white rounded-lg p-4 sm:p-6 max-w-md w-full mx-2 sm:mx-4">
+                  <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Booking Details</h3>
+                    <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="space-y-3">
+                    <div><div class="text-sm font-medium text-gray-500">Service</div><div class="text-sm text-gray-900">${props.service || 'N/A'}</div></div>
+                    <div><div class="text-sm font-medium text-gray-500">Customer</div><div class="text-sm text-gray-900">${props.customer || 'N/A'}</div></div>
+                    <div><div class="text-sm font-medium text-gray-500">Time</div><div class="text-sm text-gray-900">${startTime} - ${endTime} (${duration} hours)</div></div>
+                    <div><div class="text-sm font-medium text-gray-500">Address</div><div class="text-sm text-gray-900">${props.address || 'N/A'}</div></div>
+                    <div><div class="text-sm font-medium text-gray-500">Assigned To</div><div class="text-sm text-gray-900">${props.cleaner || 'Unassigned'}</div></div>
+                  </div>
+                  <div class="mt-6 flex justify-end">
+                    <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Close</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalContent);
+          },
+          eventDidMount: function(info) {
+            var eventEl = info.el;
+            var event = info.event;
+            var props = event.extendedProps;
+            
+            var content = document.createElement('div');
+            content.className = 'p-2 text-xs';
+            content.innerHTML = `
+              <div class="font-semibold">${props.service || 'Booking'}</div>
+              <div class="text-white/90">${props.customer || 'Customer'}</div>
+              <div class="text-white/80 text-xs">${props.address || 'Address'}</div>
+              <div class="text-white/70 text-xs">Assigned: ${props.cleaner || 'Unassigned'}</div>
+            `;
+            
+            var titleEl = eventEl.querySelector('.fc-event-title');
+            if (titleEl) {
+              titleEl.innerHTML = '';
+              titleEl.appendChild(content);
+            }
+          },
+          datesSet: function(info) {
+            if (calendar.view.type === 'timeGridDay') {
+              var currentDate = info.startStr.split('T')[0];
+              // Update URL to use clean path structure instead of query parameters
+              var baseUrl = window.location.pathname;
+              // Remove any existing date from the path
+              baseUrl = baseUrl.replace(/\/\d{4}-\d{2}-\d{2}$/, '');
+              // Add the new date to the path
+              var newUrl = baseUrl + '/' + currentDate;
+              window.history.replaceState({}, '', newUrl);
+            }
+          }
+        });
+        calendar.render();
+      }
+    <% end %>
+  });
+
+  var bookings = <%= raw @todays_bookings.map { |b|
+    {
+      id: b.id,
+      address: [b.where_address, b.where_city, b.where_state, b.where_zip].compact.join(', '),
+      customer: b.customer&.display_name,
+      service: b.service&.name,
+      scheduled_hour: b.scheduled_hour,
+      scheduled_minute: b.scheduled_minute,
+      duration_option: b.duration_option,
+      scheduled_date: b.scheduled_date&.strftime("%Y-%m-%d")
+    }
+  }.to_json %>;
+
+  // Function to toggle booking details (only for collapsed view clicks)
+  function toggleBookingDetails(bookingId) {
+    const detailsElement = document.getElementById('details-' + bookingId);
+    if (detailsElement) {
+      // If we're expanding the details, highlight the card
+      if (detailsElement.classList.contains('hidden')) {
+        // Close all other expanded booking details first
+        document.querySelectorAll('.booking-details').forEach(function(detail) {
+          detail.classList.add('hidden');
+        });
+
+        // Remove highlight from all cards
+        document.querySelectorAll('[data-booking-id]').forEach(function(card) {
+          card.classList.remove('ring-2', 'ring-blue-500', 'ring-opacity-50');
+        });
+
+        // Expand and highlight this card
+        detailsElement.classList.remove('hidden');
+        highlightBookingCard(bookingId);
+
+        // Highlight corresponding map marker
+        highlightMapMarker(bookingId);
+      }
+    }
+  }
+
+  // Function to close booking details (for Close Details button)
+  function closeBookingDetails(bookingId) {
+    const detailsElement = document.getElementById('details-' + bookingId);
+    if (detailsElement) {
+      detailsElement.classList.add('hidden');
+      const selectedCard = document.querySelector('[data-booking-id="' + bookingId + '"]');
+      if (selectedCard) {
+        selectedCard.classList.remove('ring-2', 'ring-blue-500', 'ring-opacity-50');
+      }
+
+      // Remove marker highlight (only if map is available)
+      if (typeof map !== 'undefined' && window.bookingMarkers && window.bookingMarkers[bookingId]) {
+        window.bookingMarkers[bookingId].setIcon(L.Icon.Default.prototype);
+      }
+    }
+  }
+
+  // Function to highlight a booking card
+  function highlightBookingCard(bookingId) {
+    // Remove highlight from all cards
+    document.querySelectorAll('[data-booking-id]').forEach(function(card) {
+      card.classList.remove('ring-2', 'ring-blue-500', 'ring-opacity-50');
+    });
+
+    // Add highlight to the selected card
+    const selectedCard = document.querySelector('[data-booking-id="' + bookingId + '"]');
+    if (selectedCard) {
+      selectedCard.classList.add('ring-2', 'ring-blue-500', 'ring-opacity-50');
+    }
+  }
+
+  // Function to highlight a map marker
+  function highlightMapMarker(bookingId) {
+    // Only work if map is available
+    if (typeof map === 'undefined' || !window.bookingMarkers) {
+      return;
+    }
+
+    // Remove highlight from all markers
+    Object.values(window.bookingMarkers).forEach(function(marker) {
+      marker.setIcon(L.Icon.Default.prototype);
+    });
+
+    // Add highlight to the selected marker
+    if (window.bookingMarkers[bookingId]) {
+      const selectedMarker = window.bookingMarkers[bookingId];
+
+      // Create a highlighted icon (larger and different color)
+      const highlightedIcon = L.divIcon({
+        className: 'highlighted-marker',
+        html: '<div style="background-color: #3b82f6; border: 3px solid #1d4ed8; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;"><div style="background-color: white; border-radius: 50%; width: 8px; height: 8px;"></div></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+
+      selectedMarker.setIcon(highlightedIcon);
+
+      // Pan to the marker
+      map.panTo(selectedMarker.getLatLng());
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    // Only initialize map if Map view is selected
+    <% if @view == 'map' %>
+      var map = L.map('schedule-map').setView([36.1699, -115.1398], 11);
+      var firstBookingProcessed = false;
+
+      // Initialize markers storage
+      window.bookingMarkers = {};
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      bookings.forEach(function(booking, index) {
+        fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(booking.address))
+          .then(response => response.json())
+          .then(data => {
+            if (data && data[0]) {
+              var lat = parseFloat(data[0].lat);
+              var lon = parseFloat(data[0].lon);
+              var marker = L.marker([lat, lon]).addTo(map);
+
+              // Store marker reference for highlighting
+              window.bookingMarkers[booking.id] = marker;
+
+              // Center map on first booking
+              if (!firstBookingProcessed) {
+                map.setView([lat, lon], 13);
+                firstBookingProcessed = true;
+              }
+
+              // Format time display
+              var timeDisplay = 'N/A';
+              if (booking.scheduled_hour && booking.scheduled_minute && 
+                  booking.scheduled_hour.toString().trim() !== "" && booking.scheduled_minute.toString().trim() !== "") {
+                var hour = parseInt(booking.scheduled_hour) || 0;
+                var minute = parseInt(booking.scheduled_minute) || 0;
+                var startTime = ('0' + hour).slice(-2) + ':' + ('0' + minute).slice(-2);
+                if (booking.duration_option) {
+                  var startDateTime = new Date();
+                  startDateTime.setHours(hour, minute, 0);
+                  var endDateTime = new Date(startDateTime.getTime() + (parseInt(booking.duration_option) * 60 * 60 * 1000));
+                  var endTime = ('0' + endDateTime.getHours()).slice(-2) + ':' + ('0' + endDateTime.getMinutes()).slice(-2);
+                  timeDisplay = startTime + ' - ' + endTime;
+                } else {
+                  timeDisplay = startTime;
+                }
+              }
+
+              marker.bindPopup(
+                '<div style="min-width: 200px; font-family: system-ui, -apple-system, sans-serif;">' +
+                '<div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">' + (booking.service || 'Booking') + '</div>' +
+                '<div style="font-weight: 500; color: #374151; margin-bottom: 2px;">' + (booking.customer || '') + '</div>' +
+                '<div style="color: #6b7280; font-size: 13px; margin-bottom: 4px;">' + booking.address + '</div>' +
+                '<div style="color: #9ca3af; font-size: 12px;">' + timeDisplay + '</div>' +
+                '</div>'
+              );
+
+              // Add click event to marker to expand corresponding booking card
+              marker.on('click', function() {
+                // Close all other expanded booking details first
+                document.querySelectorAll('.booking-details').forEach(function(detail) {
+                  detail.classList.add('hidden');
+                });
+
+                // Remove highlight from all markers
+                Object.values(window.bookingMarkers).forEach(function(m) {
+                  m.setIcon(L.Icon.Default.prototype);
+                });
+
+                // Highlight this marker
+                const highlightedIcon = L.divIcon({
+                  className: 'highlighted-marker',
+                  html: '<div style="background-color: #3b82f6; border: 3px solid #1d4ed8; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;"><div style="background-color: white; border-radius: 50%; width: 8px; height: 8px;"></div></div>',
+                  iconSize: [20, 20],
+                  iconAnchor: [10, 10]
+                });
+                marker.setIcon(highlightedIcon);
+
+                // Expand the corresponding booking card
+                const detailsElement = document.getElementById('details-' + booking.id);
+                if (detailsElement) {
+                  detailsElement.classList.remove('hidden');
+
+                  // Highlight the booking card
+                  highlightBookingCard(booking.id);
+
+                  // Scroll to the booking card if it's not visible
+                  const bookingCard = detailsElement.closest('[data-booking-id]');
+                  if (bookingCard) {
+                    bookingCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                  }
+                }
+              });
+            }
+          });
+      });
+<% end %>
+  });
+</script>

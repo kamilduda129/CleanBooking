@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Clean Booking Cleaner</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <nav>
+        <%# Dashboard %>
+        <a href="/cleaner/dashboard/home">Dashboard</a>
+
+        <%# Booking %>
+        <a href="/cleaner/booking">All Bookings</a>
+        <a href="/cleaner/booking/reoccuring">Reoccuring Bookings</a>
+
+        <%# Teams %>
+        <a href="/cleaner/availablity">Availablity</a>
+
+        <%# Teams %>
+        <a href="/cleaner/teams">Teams</a>
+
+        <%# Payouts %>
+        <a href="/cleaner/payouts">Payouts</a>
+        
+        <%# Send Review %>
+        <a href="/cleaner/send-review">Send A Review</a>
+    </nav>
+    <main class="">
+      <%= yield %>
+    </main>
+  </body>
+</html>

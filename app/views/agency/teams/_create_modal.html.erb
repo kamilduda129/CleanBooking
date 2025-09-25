@@ -1,0 +1,228 @@
+<div class="hidden" data-modal-target="overlay" data-modal-type="create">
+  <div class="fixed inset-0 bg-black/25 flex items-center justify-center z-50" data-action="click->modal#close">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto" data-action="click->modal#stopPropagation">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6 border-b border-gray-200 pb-4">
+        <h2 class="text-xl font-medium text-gray-900">Create New Team</h2>
+        <button type="button" data-action="click->modal#close" class="text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <%= form_with model: Team.new, url: agency_teams_path, method: :post, class: "space-y-6", id: "create-team-form" do |f| %>
+        <!-- Team Name -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Team Name</label>
+          <%= f.text_field :name, placeholder: "Enter team name", required: true,
+              class: "w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        </div>
+
+                 <!-- Select Team Members -->
+         <div>
+           <label class="block text-sm font-medium text-gray-700 mb-2">Select Team Members</label>
+           
+           <!-- Search Input -->
+           <div class="relative mb-4">
+             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+               <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+             </div>
+             <input type="text" id="cleaner-search" placeholder="Filter cleaners..." 
+                    class="pl-10 w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+           </div>
+
+           <!-- Cleaners List -->
+           <div id="cleaners-list" class="max-h-48 overflow-y-auto border border-gray-200 rounded-lg">
+             <!-- Cleaners will be loaded here via JavaScript -->
+           </div>
+         </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
+          <button type="button" data-action="click->modal#close" 
+                  class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium transition">
+            Cancel
+          </button>
+          <%= f.submit "Create Team", 
+              class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('cleaner-search');
+  const cleanersList = document.getElementById('cleaners-list');
+  let selectedCleanerIds = new Set();
+
+  // Debounce function
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  // Search cleaners (filter existing items)
+  const searchCleaners = debounce(function(query) {
+    const cleanerItems = document.querySelectorAll('.cleaner-item');
+    
+    if (query.length === 0) {
+      // Show all cleaners when search is empty
+      cleanerItems.forEach(item => {
+        item.style.display = 'block';
+      });
+      return;
+    }
+
+    let hasVisibleItems = false;
+    cleanerItems.forEach(item => {
+      const name = item.dataset.cleanerName.toLowerCase();
+      const email = item.dataset.cleanerEmail.toLowerCase();
+      const searchTerm = query.toLowerCase();
+      
+      if (name.includes(searchTerm) || email.includes(searchTerm)) {
+        item.style.display = 'block';
+        hasVisibleItems = true;
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    // Show "no results" message if no items match
+    const noResultsMsg = cleanersList.querySelector('.no-results-msg');
+    if (!hasVisibleItems) {
+      if (!noResultsMsg) {
+        const msg = document.createElement('div');
+        msg.className = 'no-results-msg p-4 text-sm text-gray-500 text-center';
+        msg.textContent = 'No cleaners found matching your search';
+        cleanersList.appendChild(msg);
+      }
+    } else if (noResultsMsg) {
+      noResultsMsg.remove();
+    }
+  }, 300);
+
+  // Add hidden inputs for form submission when cleaners are selected
+  function updateHiddenInputs() {
+    // Remove existing hidden inputs
+    document.querySelectorAll('input[name="cleaner_ids[]"]').forEach(input => input.remove());
+    
+    // Add new hidden inputs for selected cleaners
+    selectedCleanerIds.forEach(cleanerId => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'cleaner_ids[]';
+      input.value = cleanerId;
+      document.querySelector('form[action="/agency/teams"]').appendChild(input);
+    });
+  }
+
+  // Search input event listener
+  searchInput.addEventListener('input', function() {
+    searchCleaners(this.value);
+  });
+
+  // Load all cleaners on modal open
+  function loadAllCleaners() {
+    fetch('/agency/teams/search_cleaners')
+      .then(response => response.json())
+      .then(cleaners => {
+        if (cleaners.length === 0) {
+          cleanersList.innerHTML = '<div class="p-4 text-sm text-gray-500 text-center">No cleaners available</div>';
+          return;
+        }
+
+                 cleanersList.innerHTML = cleaners.map(cleaner => `
+           <div class="p-3 border border-gray-200 hover:border-gray-300 rounded-lg cursor-pointer border-b border-gray-100 last:border-b-0 cleaner-item mb-2 last:mb-0" 
+                data-cleaner-id="${cleaner.id}" data-cleaner-name="${cleaner.name}" data-cleaner-email="${cleaner.email}">
+             <div class="flex items-center gap-2">
+                               <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3 overflow-hidden">
+                  ${cleaner.avatar_url ? 
+                    `<img src="${cleaner.avatar_url}" alt="${cleaner.name}" class="w-full h-full object-cover">` : 
+                    `<i data-lucide="user" class="w-6 h-6 text-gray-500"></i>`
+                  }
+                </div>
+               <div>
+                 <div class="text-sm font-medium text-gray-900">${cleaner.name}</div>
+                 <div class="text-sm text-gray-500">${cleaner.email}</div>
+               </div>
+             </div>
+           </div>
+         `).join('');
+
+        // Add click handlers
+        document.querySelectorAll('.cleaner-item').forEach(item => {
+          item.addEventListener('click', function() {
+            const cleanerId = this.dataset.cleanerId;
+            const cleanerName = this.dataset.cleanerName;
+            const cleanerEmail = this.dataset.cleanerEmail;
+
+            if (selectedCleanerIds.has(cleanerId)) {
+              // Remove from selection
+              selectedCleanerIds.delete(cleanerId);
+              this.classList.remove('bg-blue-50', 'border-blue-500');
+            } else {
+              // Add to selection
+              selectedCleanerIds.add(cleanerId);
+              this.classList.add('bg-blue-50', 'border-blue-500');
+            }
+
+            updateHiddenInputs();
+          });
+        });
+
+        // Initialize lucide icons for newly created elements
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      })
+      .catch(error => {
+        console.error('Error loading cleaners:', error);
+        cleanersList.innerHTML = '<div class="p-4 text-sm text-red-500 text-center">Error loading cleaners</div>';
+      });
+  }
+
+       // Initial state - load all cleaners
+  loadAllCleaners();
+
+  // Handle form submission
+  const createForm = document.getElementById('create-team-form');
+  if (createForm) {
+    createForm.addEventListener('submit', function(e) {
+      const nameField = this.querySelector('input[name="team[name]"]');
+      const name = nameField.value.trim();
+      
+      // Basic validation
+      if (!name) {
+        e.preventDefault();
+        alert('Please enter a team name.');
+        nameField.focus();
+        return false;
+      }
+      
+      // Check if any cleaners are selected
+      if (selectedCleanerIds.size === 0) {
+        e.preventDefault();
+        alert('Please select at least one team member.');
+        return false;
+      }
+      
+      // Check for duplicate team names (client-side validation)
+      const existingTeamNames = Array.from(document.querySelectorAll('.team-name')).map(el => el.textContent.toLowerCase());
+      if (existingTeamNames.includes(name.toLowerCase())) {
+        e.preventDefault();
+        alert('A team with this name already exists. Please choose a different name.');
+        nameField.focus();
+        return false;
+      }
+    });
+  }
+});
+</script> 

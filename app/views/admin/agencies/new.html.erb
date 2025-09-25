@@ -1,0 +1,201 @@
+<% @page_title = "Add New Agency" %>
+
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <h1 class="my-1 mt-6 text-2xl font-semibold text-gray-900"><%= @page_title %></h1>
+  <p class="mb-6 text-gray-500">Create a new agency with custom features and settings.</p>
+
+  <div class="p-8 bg-white border border-gray-100 shadow-sm rounded-xl">
+    <%= form_with model: [:admin, @agency], local: true, class: "space-y-8" do |f| %>
+      <% if @agency.errors.any? %>
+        <div class="p-4 mb-6 border border-red-200 rounded-lg bg-red-50">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="w-5 h-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-red-800">
+                There were <%= pluralize(@agency.errors.count, "error") %> with your submission:
+              </h3>
+              <div class="mt-2 text-sm text-red-700">
+                <ul class="pl-5 space-y-1 list-disc">
+                  <% @agency.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Basic Information Section -->
+      <div class="space-y-6">
+        <h3 class="text-lg font-medium text-gray-900">Basic Information</h3>
+        
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Agency Name</label>
+            <%= f.text_field :name, 
+                class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @agency.errors[:name].any?}",
+                placeholder: "Enter agency name" %>
+            <% if @agency.errors[:name].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= @agency.errors[:name].first %></p>
+            <% end %>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Owner Email</label>
+            <%= f.email_field :owner_email, 
+                class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @agency.errors[:owner_email].any?}",
+                placeholder: "owner@agency.com" %>
+            <% if @agency.errors[:owner_email].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= @agency.errors[:owner_email].first %></p>
+            <% end %>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Subdomain</label>
+            <div class="flex items-center">
+              <%= f.text_field :subdomain, 
+                  class: "flex-1 rounded-l-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @agency.errors[:subdomain].any?}",
+                  placeholder: "agency-name" %>
+              <span class="px-3 py-2 text-sm text-gray-500 border border-l-0 border-gray-300 rounded-r-lg bg-gray-50">.cleanbooking.io</span>
+            </div>
+            <% if @agency.errors[:subdomain].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= @agency.errors[:subdomain].first %></p>
+            <% else %>
+              <p class="mt-1 text-sm text-gray-500">Unique identifier for your agency</p>
+            <% end %>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Contact Phone</label>
+            <%= f.telephone_field :contact_phone, 
+                class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+                placeholder: "+1 (555) 123-4567" %>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Logo URL</label>
+            <%= f.url_field :logo_url, 
+                class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+                placeholder: "https://example.com/logo.png" %>
+            <p class="mt-1 text-sm text-gray-500">Optional: URL to your agency's logo</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Timezone</label>
+            <div class="relative">
+              <%= f.select :timezone, 
+                  options_for_select([
+                    ['Eastern Time (ET)', 'America/New_York'],
+                    ['Central Time (CT)', 'America/Chicago'],
+                    ['Mountain Time (MT)', 'America/Denver'],
+                    ['Pacific Time (PT)', 'America/Los_Angeles'],
+                    ['UTC', 'UTC'],
+                    ['London', 'Europe/London'],
+                    ['Paris', 'Europe/Paris'],
+                    ['Berlin', 'Europe/Berlin'],
+                    ['Tokyo', 'Asia/Tokyo'],
+                    ['Sydney', 'Australia/Sydney']
+                  ], @agency.timezone),
+                  { prompt: "Select timezone" },
+                  { class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white" } %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscription Settings Section -->
+      <div class="space-y-6">
+        <h3 class="text-lg font-medium text-gray-900">Subscription Settings</h3>
+        
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Subscription Status</label>
+            <div class="relative">
+              <%= f.select :subscription_status, 
+                  options_for_select([
+                    ['Active', 'active'],
+                    ['Trial', 'trialing'],
+                    ['Past Due', 'past_due'],
+                    ['Canceled', 'canceled']
+                  ], @agency.subscription_status),
+                  { prompt: "Select status" },
+                  { class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white" } %>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Package/Plan</label>
+            <div class="relative">
+              <select name="package_id" class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">Select Plan</option>
+                <% Package.active.each do |package| %>
+                  <option value="<%= package.id %>" data-price="<%= package.price %>">
+                    <%= package.name %> - <%= number_to_currency(package.price) %>/<%= package.display_duration.downcase %>
+                  </option>
+                <% end %>
+              </select>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+            <p class="mt-1 text-sm text-gray-500">Select the subscription plan for this agency</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Owner Password</label>
+            <input type="password" name="owner_password" 
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter initial password for owner">
+            <p class="mt-1 text-sm text-gray-500">Initial password for the agency owner</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stripe Integration Section -->
+      <div class="space-y-6">
+        <h3 class="text-lg font-medium text-gray-900">Stripe Integration</h3>
+        
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Stripe Customer ID</label>
+            <%= f.text_field :stripe_customer_id, 
+                class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+                placeholder: "cus_xxxxxxxxxxxxx" %>
+            <p class="mt-1 text-sm text-gray-500">Optional: Stripe customer ID if already exists</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Stripe Subscription ID</label>
+            <%= f.text_field :stripe_subscription_id, 
+                class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+                placeholder: "sub_xxxxxxxxxxxxx" %>
+            <p class="mt-1 text-sm text-gray-500">Optional: Stripe subscription ID if already exists</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+        <%= link_to "Cancel", admin_agencies_path, class: "px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        <%= f.submit "Create Agency", class: "px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+      </div>
+    <% end %>
+  </div>
+</div>

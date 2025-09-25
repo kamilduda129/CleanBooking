@@ -1,0 +1,25 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  agency: one
+  customer: one
+  service: one
+  cleaner: one
+  scheduled_date: 2025-07-18
+  scheduled_hour: 9
+  scheduled_minute: 30
+  scheduled_time: 2025-07-18 03:29:19
+  status: MyString
+  total_price: 9.99
+
+two:
+  agency: two
+  customer: two
+  service: two
+  cleaner: two
+  scheduled_date: 2025-07-18
+  scheduled_hour: 14
+  scheduled_minute: 0
+  scheduled_time: 2025-07-18 03:29:19
+  status: MyString
+  total_price: 9.99

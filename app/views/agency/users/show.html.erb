@@ -1,0 +1,181 @@
+<div class="bg-white border-b border-gray-200 py-4 px-6 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+  <%= link_to agency_users_path, class: "text-gray-500 hover:text-gray-700 flex items-center text-sm font-medium" do %>
+    <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+    Back to Users
+  <% end %>
+  <div class="flex space-x-3">
+    <%= link_to "Back to List", agency_users_path, class: "px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50" %>
+    <%= link_to "Edit User", edit_agency_user_path(@user), class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium" %>
+  </div>
+</div>
+
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <!-- Breadcrumb -->
+  <nav class="mb-6">
+    <ol class="flex items-center space-x-2 text-sm text-gray-500">
+      <li><%= link_to "Dashboard", agency_path, class: "hover:text-gray-700" %></li>
+      <li><span class="mx-2">/</span></li>
+      <li><%= link_to "Users", agency_users_path, class: "hover:text-gray-700" %></li>
+      <li><span class="mx-2">/</span></li>
+      <li class="text-gray-900"><%= @user.name %></li>
+    </ol>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900"><%= @user.name %></h1>
+        <p class="text-gray-500">User Profile & Details</p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium <%= @user.status == 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+          <%= @user.status&.titleize %>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Column - Main Content -->
+    <div class="lg:col-span-2 space-y-8">
+      
+      <!-- Basic Information -->
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center mb-6">
+          <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full mr-3">
+            <i data-lucide="user" class="w-5 h-5 text-blue-600"></i>
+          </div>
+          <h2 class="text-lg font-medium text-gray-900">Basic Information</h2>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-500 mb-1">Full Name</label>
+            <p class="text-sm text-gray-900"><%= @user.name %></p>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+            <p class="text-sm text-gray-900"><%= @user.email %></p>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+            <p class="text-sm text-gray-900"><%= @user.phone || 'Not provided' %></p>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-500 mb-1">Status</label>
+            <p class="text-sm text-gray-900"><%= @user.status&.titleize %></p>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-500 mb-1">Member Since</label>
+            <p class="text-sm text-gray-900"><%= @user.created_at.strftime('%B %d, %Y') %></p>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-500 mb-1">Last Login</label>
+            <p class="text-sm text-gray-900"><%= user_last_login_display(@user) %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roles & Permissions -->
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center mb-6">
+          <div class="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full mr-3">
+            <i data-lucide="shield" class="w-5 h-5 text-purple-600"></i>
+          </div>
+          <h2 class="text-lg font-medium text-gray-900">Roles & Permissions</h2>
+        </div>
+        
+        <% if @user.role.present? %>
+          <div class="space-y-4">
+            <div class="border border-gray-200 rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-medium text-gray-900"><%= @user.role %></h3>
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                  Role
+                </span>
+              </div>
+              <p class="text-sm text-gray-500 mb-3">User role for this agency</p>
+            </div>
+          </div>
+        <% else %>
+          <p class="text-gray-500 text-center py-4">No role assigned to this user.</p>
+        <% end %>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <div class="flex items-center mb-6">
+          <div class="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full mr-3">
+            <i data-lucide="activity" class="w-5 h-5 text-orange-600"></i>
+          </div>
+          <h2 class="text-lg font-medium text-gray-900">Recent Activity</h2>
+        </div>
+        
+        <p class="text-gray-500 text-center py-4">Activity tracking coming soon.</p>
+      </div>
+    </div>
+
+    <!-- Right Column - Sidebar -->
+    <div class="space-y-8">
+      <!-- Profile Photo -->
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <h2 class="text-lg font-medium text-gray-900 mb-4">Profile Photo</h2>
+        
+        <div class="text-center">
+          <div class="relative w-32 h-32 mx-auto mb-4">
+            <% if @user.avatar_url.present? %>
+              <img src="<%= @user.avatar_url %>" class="w-32 h-32 rounded-full object-cover" alt="Profile photo">
+            <% else %>
+              <div class="w-32 h-32 bg-gray-200 rounded-full flex items-center justify-center">
+                <div class="text-4xl font-bold text-gray-400"><%= @user.name&.first&.upcase %></div>
+              </div>
+            <% end %>
+          </div>
+          
+          <h3 class="text-lg font-semibold text-gray-900"><%= @user.name %></h3>
+          <p class="text-sm text-gray-500"><%= @user.email %></p>
+        </div>
+      </div>
+
+      <!-- User Statistics -->
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <h2 class="text-lg font-medium text-gray-900 mb-4">User Statistics</h2>
+        
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">User ID</span>
+            <span class="text-sm font-semibold text-gray-900"><%= user_id_display(@user) %></span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Status</span>
+            <span class="text-sm font-semibold <%= @user.status == 'active' ? 'text-green-600' : 'text-red-600' %>">
+              <%= @user.status&.titleize %>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Role Assigned</span>
+            <span class="text-sm font-semibold text-purple-600"><%= @user.role.present? ? '1' : '0' %></span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Member Since</span>
+            <span class="text-sm font-semibold text-gray-900"><%= @user.created_at.strftime('%b %Y') %></span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Last Login</span>
+            <span class="text-sm font-semibold text-gray-900"><%= user_last_login_display(@user) %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

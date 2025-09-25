@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CleanBooking Admin</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js" defer></script>
+    <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/chart.js" %>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  </head>
+
+  <body
+  x-data="{ sidebarOpen: false }"
+  class="flex h-screen overflow-hidden bg-gray-50"
+  >
+    <div
+      x-show="sidebarOpen"
+      @click="sidebarOpen = false"
+      class="fixed inset-0 z-20 bg-black/50 lg:hidden"
+      x-cloak
+    ></div>
+    <%= render "layouts/admin/admin_sidebar" %>
+    <div class="flex flex-col flex-1 overflow-hidden">
+      <%= render "layouts/admin/admin_topbar" %>
+      <main class="flex-1 overflow-auto">
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

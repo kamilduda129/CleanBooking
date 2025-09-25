@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  stripe_price_id_monthly: MyString
+  stripe_price_id_annual: MyString
+  monthly_price: 9.99
+  annual_price: 9.99
+  feature_matrix: 
+  status: MyString
+
+two:
+  name: MyString
+  stripe_price_id_monthly: MyString
+  stripe_price_id_annual: MyString
+  monthly_price: 9.99
+  annual_price: 9.99
+  feature_matrix: 
+  status: MyString

@@ -1,0 +1,188 @@
+<% @page_title = "Edit User" %>
+
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <h1 class="text-2xl font-semibold text-gray-900 mt-6 my-1"><%= @page_title %></h1>
+  <p class="text-gray-500 mb-6">Update user information and permissions.</p>
+
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-8">
+    <%= form_with model: @user, url: admin_user_path(@user), method: :patch, local: true, class: "space-y-6" do |f| %>
+      <% if @user.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-red-800">
+                There were <%= pluralize(@user.errors.count, "error") %> with your submission:
+              </h3>
+              <div class="mt-2 text-sm text-red-700">
+                <ul class="list-disc pl-5 space-y-1">
+                  <% @user.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Full Name" } %>
+        </div>
+        <div class="col-span-9">
+          <%= f.text_field :name, 
+              class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @user.errors[:name].any?}",
+              placeholder: "Enter full name" %>
+          <% if @user.errors[:name].any? %>
+            <p class="mt-1 text-sm text-red-600"><%= @user.errors[:name].first %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Email Address" } %>
+        </div>
+        <div class="col-span-9">
+          <%= f.email_field :email, 
+              class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @user.errors[:email].any?}",
+              placeholder: "user@example.com" %>
+          <% if @user.errors[:email].any? %>
+            <p class="mt-1 text-sm text-red-600"><%= @user.errors[:email].first %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Password" } %>
+          <div class="text-xs text-gray-500 mt-1">Leave blank to keep current</div>
+        </div>
+        <div class="col-span-9">
+          <%= f.password_field :password, 
+              class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @user.errors[:password].any?}",
+              placeholder: "Enter new password" %>
+          <% if @user.errors[:password].any? %>
+            <p class="mt-1 text-sm text-red-600"><%= @user.errors[:password].first %></p>
+          <% else %>
+            <p class="mt-1 text-sm text-gray-500">Leave blank to keep the current password</p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Confirm Password" } %>
+        </div>
+        <div class="col-span-9">
+          <%= f.password_field :password_confirmation, 
+              class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent #{'border-red-300 focus:ring-red-500' if @user.errors[:password_confirmation].any?}",
+              placeholder: "Confirm new password" %>
+          <% if @user.errors[:password_confirmation].any? %>
+            <p class="mt-1 text-sm text-red-600"><%= @user.errors[:password_confirmation].first %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Agency" } %>
+          <div class="text-xs text-gray-500 mt-1">Optional assignment</div>
+        </div>
+        <div class="col-span-9">
+          <div class="relative">
+            <%= f.select :agency_id, 
+                options_for_select(
+                  Agency.all.map { |agency| [agency.name, agency.id] }, 
+                  @user.agency_id
+                ),
+                { prompt: "Select Agency (optional)" },
+                { class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white" } %>
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </div>
+          <p class="mt-1 text-sm text-gray-500">Assign this user to a specific agency (optional)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Roles" } %>
+          <div class="text-xs text-gray-500 mt-1">Permissions</div>
+        </div>
+        <div class="col-span-9">
+          <div class="relative">
+            <%= f.select :role_ids, 
+                options_for_select(
+                  Role.all.map { |role| [role.name, role.id] }, 
+                  @user.role_ids
+                ),
+                { prompt: "Select Roles" },
+                { multiple: true, class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white min-h-[120px]" } %>
+          </div>
+          <p class="mt-1 text-sm text-gray-500">Hold Ctrl/Cmd to select multiple roles</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 items-center gap-4">
+        <div class="col-span-3 text-right">
+          <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Status" } %>
+        </div>
+        <div class="col-span-9">
+          <div class="relative">
+            <%= f.select :status, 
+                options_for_select([
+                  ['Active', 'active'],
+                  ['Inactive', 'inactive'],
+                  ['Suspended', 'suspended']
+                ], @user.status),
+                { prompt: "Select status" },
+                { class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white" } %>
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if @user.last_login_at.present? %>
+        <div class="border-t border-gray-200 pt-6">
+          <h3 class="text-lg font-medium text-gray-900 py-3">Account Information</h3>
+          
+          <div class="grid grid-cols-12 items-center gap-4">
+            <div class="col-span-3 text-right">
+              <span class="text-gray-700 font-medium">Last Login</span>
+            </div>
+            <div class="col-span-9">
+              <span class="text-gray-700"><%= @user.last_login_at.strftime("%B %d, %Y at %I:%M %p") %></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 items-center gap-4 mt-4">
+            <div class="col-span-3 text-right">
+              <span class="text-gray-700 font-medium">Account Created</span>
+            </div>
+            <div class="col-span-9">
+              <span class="text-gray-700"><%= @user.created_at.strftime("%B %d, %Y") %></span>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="flex justify-end space-x-4 py-6 border-t border-gray-200">
+        <%= link_to "Cancel", admin_users_path, class: "px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        <%= f.submit "Update User", class: "px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+      </div>
+    <% end %>
+  </div>
+</div> 

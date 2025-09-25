@@ -1,0 +1,102 @@
+<div x-data="{ showEditModal: false, staff: null }">
+  <div class="p-6 bg-white rounded-lg shadow">
+    <%= render RubyUI::Table.new(class_name: "min-w-full") do %>
+      <%= render RubyUI::TableHeader.new(class_name: "bg-gray-50") do %>
+        <tr class="bg-gray-50">
+          <th class="px-6 py-3 text-sm font-semibold text-center text-gray-500">Sl</th>
+          <th class="px-6 py-3 text-sm font-semibold text-center text-gray-500">Name</th>
+          <th class="px-6 py-3 text-sm font-semibold text-center text-gray-500">Email</th>
+          <th class="px-6 py-3 text-sm font-semibold text-center text-gray-500">Role</th>
+          <th class="px-6 py-3 text-sm font-semibold text-center text-gray-500">Status</th>
+          <th class="px-6 py-3 text-sm font-semibold text-center text-gray-500">Action</th>
+        </tr>
+      <% end %>
+      <%= render RubyUI::TableBody.new do %>
+        <% example_staff = [
+          { name: "jazz", email: "jazz@jazz.jazz", role: "ADMINISTRATOR", status: "active" },
+          { name: "RC", email: "rcsimonx@gmail.com", role: "ADMINISTRATOR", status: "active" },
+          { name: "ben", email: "bensisonx@gmail.com", role: "ADMINISTRATOR", status: "active" }
+        ] %>
+        <% example_staff.each_with_index do |staff, idx| %>
+          <tr class="<%= cycle('bg-white', 'bg-gray-50') %>">
+            <td class="px-6 py-4 text-center text-gray-500"><%= idx + 1 %></td>
+            <td class="px-6 py-4 text-center text-gray-500"><%= staff[:name] %></td>
+            <td class="px-6 py-4 text-center text-gray-500"><%= staff[:email] %></td>
+            <td class="px-6 py-4 text-center">
+              <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-medium text-white bg-blue-500"> <%= staff[:role] %> </span>
+            </td>
+            <td class="px-6 py-4 text-center">
+              <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-medium text-white" style="background-color:rgb(16, 192, 104);"> <%= staff[:status] %> </span>
+            </td>
+            <td class="flex items-center justify-center px-6 py-4">
+              <div class="flex gap-2">
+                <%= render RubyUI::Button.new(
+                  variant: :primary,
+                  size: :sm,
+                  class: "bg-blue-500 hover:bg-blue-600 text-white text-center rounded px-2 py-2",
+                  "x-on:click": "showEditModal = true; staff = { name: '#{staff[:name]}', email: '#{staff[:email]}', role: '#{staff[:role]}', status: '#{staff[:status]}', password: '', confirm_password: '' }"
+                ) do %>
+                  <%= lucide_icon("edit", "class" => "w-5 h-5") %>
+                <% end %>
+                <%= render RubyUI::Button.new(
+                  variant: :destructive,
+                  size: :sm,
+                  class: "hover:bg-red-100 text-white rounded px-2 py-1",
+                  style: "background-color: #ef4444;"
+                ) do %>
+                  <%= lucide_icon("delete", "class" => "w-5 h-5") %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div x-show="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-500 bg-opacity-40" style="display: none;">
+    <!-- Modal Content -->
+    <div class="relative w-full max-w-lg p-8 bg-white rounded-lg shadow-lg">
+      <button class="absolute text-gray-400 top-2 right-4 hover:text-gray-600" x-on:click="showEditModal = false">
+        &times;
+      </button>
+      <h2 class="mb-4 text-xl font-bold text-gray-500">Edit Staff</h2>
+      <form @submit.prevent="showEditModal = false">
+        <div class="mb-4">
+          <label class="block mb-1 text-gray-500">Name</label>
+          <input type="text" class="w-full px-3 py-2 text-gray-500 border rounded" x-model="staff.name">
+        </div>
+        <div class="mb-4">
+          <label class="block mb-1 text-gray-500">Email</label>
+          <input type="email" class="w-full px-3 py-2 text-gray-500 border rounded" x-model="staff.email">
+        </div>
+        <div class="mb-4">
+          <label class="block mb-1 text-gray-500">Password</label>
+          <input type="password" class="w-full px-3 py-2 text-gray-500 border rounded" x-model="staff.password">
+        </div>
+        <div class="mb-4">
+          <label class="block mb-1 text-gray-500">Confirm Password</label>
+          <input type="password" class="w-full px-3 py-2 text-gray-500 border rounded" x-model="staff.confirm_password">
+        </div>
+        <div class="mb-4">
+          <label class="block mb-1 text-gray-500">Status</label>
+          <select class="w-full px-3 py-2 text-gray-500 border rounded" x-model="staff.status">
+            <option value="active">Active</option>
+            <option value="inactive">Banned</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-1 text-gray-500">Role</label>
+          <select class="w-full px-3 py-2 text-gray-500 border rounded" x-model="staff.role">
+            <option value="ADMINISTRATOR">Administrator</option>
+            <option value="STAFF">Staff</option>
+          </select>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-4 py-2 text-white bg-blue-500 rounded">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

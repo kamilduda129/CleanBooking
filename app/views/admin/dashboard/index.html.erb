@@ -1,0 +1,185 @@
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <div 
+  data-controller="dashboard-kpis sales-trend" 
+  data-dashboard-kpis-url-value="/admin/dashboard/kpis"
+  data-sales-trend-url-value="/admin/dashboard/sales_trend"
+  data-sales-trend-range-value="7d">
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+      <div>
+        <h1 class="text-2xl font-semibold mb-1">Admin Dashboard</h1>
+        <p class="text-gray-700">Monitor performance across all agencies</p>
+      </div>
+
+      <div class="flex justify-end">
+        <div class="inline-flex rounded-lg bg-white shadow-sm p-1">
+          <% %w[7d 30d 90d 6mo ytd].each do |range| %>
+            <button
+              type="button"
+              data-action="dashboard-kpis#selectRange sales-trend#setRange"
+              data-range="<%= range %>"
+              class="px-4 py-2 text-sm rounded-lg font-medium focus:outline-none
+                <%= range == '7d' && params[:range].blank? ? 'bg-blue-50 text-blue-700' : '' %>
+                rounded-<%= range == '7d' ? 'l' : range == 'ytd' ? 'r' : 'none' %>-lg
+                transition"
+            >
+              <%= range.upcase == 'YTD' ? 'YTD' : "#{range.gsub('d', ' d').gsub('mo', ' mo').upcase}" %>
+            </button>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 my-6" data-dashboard-kpis-target="cards">
+      <% kpi_keys = [:gross_sales, :net_revenue, :mrr, :arr, :refund_rate] %>
+      <% kpi_change_keys = [:gross_sales_change, :net_revenue_change, :mrr_change, :arr_change, :refund_rate_change] %>
+      
+      <% kpis = [
+        { label: "Gross Sales", icon_name: "dollar-sign", icon_color: "text-blue-500", bg_color: "bg-blue-100" },
+        { label: "Net Revenue", icon_name: "dollar-sign", icon_color: "text-green-500", bg_color: "bg-green-100" },
+        { label: "MRR", icon_name: "line-chart", icon_color: "text-indigo-500", bg_color: "bg-indigo-100" },
+        { label: "ARR", icon_name: "calendar", icon_color: "text-purple-500", bg_color: "bg-purple-100" },
+        { label: "Refund Rate", icon_name: "percent", icon_color: "text-red-500", bg_color: "bg-red-100" }
+      ] %>
+      <% kpis.each_with_index do |kpi, i| %>
+        <div class="bg-white rounded-2xl shadow p-6 flex flex-col gap-2 transition">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center rounded-lg w-12 h-12 <%= kpi[:bg_color] %> <%= kpi[:icon_color] %>">
+              <i data-lucide="<%= kpi[:icon_name] %>" class="w-6 h-6"></i>
+            </span>
+            <% change = @kpis[kpi_change_keys[i]] %>
+            <% if change.present? %>
+              <% is_positive = change > 0 %>
+              <% is_negative = change < 0 %>
+              <% badge_bg = case kpi[:icon_color]
+                           when 'text-blue-500' then 'bg-blue-100 text-blue-700'
+                           when 'text-green-500' then 'bg-green-100 text-green-700'
+                           when 'text-indigo-500' then 'bg-indigo-100 text-indigo-700'
+                           when 'text-purple-500' then 'bg-purple-100 text-purple-700'
+                           when 'text-red-500' then 'bg-red-100 text-red-700'
+                           else 'bg-gray-100 text-gray-700'
+                           end %>
+              <span class="ml-auto px-3 py-1 rounded-full text-xs font-semibold <%= badge_bg %>">
+                <%= is_positive ? "↑ #{change}%" : is_negative ? "↓ #{change.abs}%" : '0.0%' %>
+              </span>
+            <% end %>
+          </div>
+          <div class="text-2xl text-gray-700 font-semibold tracking-tight mb-1">
+            <% if kpi[:icon_name] == "percent" %>
+              <%= number_with_delimiter(@kpis[kpi_keys[i]]) %>%
+            <% else %>
+              $<%= number_with_delimiter(@kpis[kpi_keys[i]]) %>
+            <% end %>
+          </div>
+          <div class="text-gray-700 text-base font-medium mb-1 border-b pb-3 border-gray-300"><%= kpi[:label] %></div>
+          <div class="text-gray-400 text-sm">
+            Last 
+            <%=
+              case @range
+              when '7d' then '7 days'
+              when '30d' then '30 days'
+              when '90d' then '90 days'
+              when '6mo' then '6 months'
+              when 'ytd' then 'year to date'
+              else '30 days'
+              end
+            %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-8 mb-8">
+      <h2 class="text-lg font-medium mb-2">Sales Performance</h2>
+      <p class="text-gray-700 mb-4">Sales Trend from Stripe</p>
+      
+      <div class="flex gap-4 mb-4 justify-end ">
+        <button
+          type="button"
+          data-action="sales-trend#selectChartType"
+          data-chart-type="line"
+          class="px-4 py-1 rounded-lg text-base font-medium transition
+            bg-blue-50 text-blue-700"
+          id="line-chart-btn"
+        >
+          Line Chart
+        </button>
+        <button
+          type="button"
+          data-action="sales-trend#selectChartType"
+          data-chart-type="bar"
+          class="px-4 py-1 rounded-lg text-base font-medium transition
+            text-gray-700 hover:bg-gray-100"
+          id="bar-chart-btn"
+        >
+          Bar Chart
+        </button>
+        <button
+          type="button"
+          data-action="sales-trend#selectChartType"
+          data-chart-type="stacked"
+          class="px-4 py-1 rounded-lg text-base font-medium transition
+            text-gray-700 hover:bg-gray-100"
+          id="stacked-bar-btn"
+        >
+          Stacked Bar
+        </button>
+      </div>
+
+      <div id="chart-placeholder" class="w-full h-80 flex items-center justify-center rounded">
+        <span class="text-lg text-gray-700">Loading sales data...</span>
+      </div>
+      <div class="relative w-full" style="height:300px;">
+        <canvas data-sales-trend-target="chart" id="sales-trend-chart" class="w-full h-full"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="bg-white rounded-2xl shadow p-8">
+      <h3 class="text-lg font-medium mb-1">Recent Purchases</h3>
+      <p class="text-gray-700 mb-6">Latest transactions from Stripe</p>
+      <% @recent_purchases.each do |charge| %>
+        <% plan, subdomain = plan_and_subdomain_for_charge(charge) %>
+        <div class="flex items-center justify-between py-6 border-b border-gray-200 last:border-b-0">
+          <div class="flex items-center gap-4 min-w-0">
+            <span class="inline-flex items-center px-2 py-2 bg-blue-100 rounded-md">
+            </span>
+            <div>
+              <div class="font-semibold text-lg text-gray-700 truncate"><%= customer_name_for_charge(charge) %></div>
+              <div class="text-gray-700 text-sm truncate"><%= customer_email_for_charge(charge) %></div>
+              <div class="flex gap-12 mt-4">
+                <div>
+                  <div class="text-xs text-gray-700 tracking-wider mb-1">Plan</div>
+                  <div class="font-medium text-sm text-gray-900"><%= plan %></div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-700 tracking-wider mb-1">Subdomain</div>
+                  <div class="font-medium text-sm text-gray-900"><%= subdomain %></div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-700 tracking-wider mb-1">Date</div>
+                  <div class="font-medium text-sm text-gray-900"><%= Time.at(charge.created).strftime('%Y-%m-%d') %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-right font-medium text-xl text-gray-700 whitespace-nowrap pl-4">
+            $<%= number_with_delimiter(charge.amount / 100.0) %>
+          </div>
+        </div>
+      <% end %>
+      <div class="pt-6 text-center">
+        <a href="/admin/purchases" class="text-blue-600 font-medium hover:underline">View All Purchases &rarr;</a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-8">
+      <h3 class="text-lg font-medium mb-1">Latest Inquiries</h3>
+      <p class="text-gray-700 mb-6">Recent support tickets across all agencies</p>
+      <div class="pt-6 text-center">
+        <a href="/admin/inquiries" class="text-blue-600 font-medium hover:underline">View All Inquiries &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,233 @@
+<div class="p-8 max-w-screen-2xl mx-auto">
+  <h1 class="text-3xl font-bold mb-1 text-gray-900">Customer Support</h1>
+  <p class="text-gray-500 mb-6">Manage support conversations with agencies, customers, and cleaners</p>
+  <div class="bg-white rounded-2xl shadow p-0 flex h-[700px]">
+
+    <% def participant_name(participant)
+      case participant.user_type
+      when 'Customer'
+        Customer.find_by(id: participant.user_id)&.name || 'Customer'
+      when 'Agency'
+        Agency.find_by(id: participant.user_id)&.name || 'Agency'
+      when 'Cleaner'
+        Cleaner.find_by(id: participant.user_id)&.name || 'Cleaner'
+      else
+        'User'
+      end
+    end %>
+    <!-- Conversation List -->
+    <div class="w-1/3 border-r border-gray-200 flex flex-col">
+      <div class="p-4 pb-2">
+        <input id="conversation-search" type="text" placeholder="Search conversations..." class="w-full rounded-lg border px-4 py-2 focus:outline-none focus:ring" />
+      </div>
+      <div class="flex gap-2 px-4 my-2 pb-2 border-b border-gray-200">
+        <button class="px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-medium role-filter" data-role="all">All</button>
+        <button class="px-4 py-1 rounded-full bg-gray-100 text-gray-700 font-medium role-filter" data-role="agency">Agencies</button>
+        <button class="px-4 py-1 rounded-full bg-gray-100 text-gray-700 font-medium role-filter" data-role="customer">Customers</button>
+        <button class="px-4 py-1 rounded-full bg-gray-100 text-gray-700 font-medium role-filter" data-role="cleaner">Cleaners</button>
+      </div>
+      <div class="overflow-y-auto flex-1" id="conversation-list">
+        <% @conversations.each_with_index do |conv, idx| %>
+          <% main_participant = conv.participants.find { |p| p.role != 'admin' } %>
+          <% name = participant_name(main_participant) %>
+          <% role = main_participant&.role&.titleize || 'Role' %>
+          <% avatar_url = "https://randomuser.me/api/portraits/men/#{main_participant&.user_id || 1}.jpg" %>
+          <% last_message = conv.messages.last %>
+          <div class="flex items-center gap-3 px-4 py-3 cursor-pointer conversation-item <%= idx == 0 ? 'bg-blue-50' : 'hover:bg-gray-50' %>" 
+               data-conversation-id="<%= conv.id %>" 
+               data-name="<%= name %>" 
+               data-role="<%= role %>" 
+               data-avatar-url="<%= avatar_url %>">
+            <img src="<%= avatar_url %>" class="w-10 h-10 rounded-full" />
+            <div class="flex-1">
+              <div class="font-semibold flex items-center text-gray-700 gap-2"><%= name %> <span class="text-xs text-green-500 ml-1">●</span></div>
+              <div class="text-xs text-gray-500"><%= role %></div>
+              <div class="text-sm mt-1 font-medium"><%= last_message&.content&.truncate(40) || '—' %></div>
+            </div>
+            <div class="text-xs text-gray-400 self-start"><%= last_message&.created_at&.strftime('%-I:%M %p') rescue '' %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <!-- Conversation Thread -->
+    <div class="flex-1 flex flex-col" id="conversation-thread" data-conversation-id="<%= @conversations.first&.id %>">
+      <div class="flex items-center gap-3 px-8 py-6 border-b border-gray-200" id="conversation-header">
+        <% main_participant = @conversations.first&.participants&.find { |p| p.role != 'admin' } %>
+        <% name = participant_name(main_participant) %>
+        <% role = main_participant&.role&.titleize || 'Role' %>
+        <% avatar_url = "https://randomuser.me/api/portraits/men/#{main_participant&.user_id || 1}.jpg" %>
+        <img src="<%= avatar_url %>" class="w-12 h-12 rounded-full" id="conversation-avatar" />
+        <div>
+          <div class="font-semibold text-lg" id="conversation-name"><%= name %> <span class="text-xs text-green-500 ml-1">●</span></div>
+          <div class="text-xs text-gray-500" id="conversation-role"><%= role %></div>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto px-8 py-6 space-y-4 bg-gray-50" id="messages-list">
+        <% if @conversations.first %>
+          <% @conversations.first.messages.order(:created_at).each do |msg| %>
+            <% is_admin = msg.sender_type == 'AdminUser' %>
+            <div class="flex <%= is_admin ? 'justify-end' : '' %>">
+              <div class="<%= is_admin ? 'bg-blue-600 text-white' : 'bg-white text-gray-800' %> text-sm rounded-lg px-4 py-3 shadow max-w-xl">
+                <%= msg.content %>
+                <div class="text-xs <%= is_admin ? 'text-blue-100' : 'text-gray-400' %> mt-1"><%= msg.created_at.strftime('%-I:%M %p') %></div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="border-t border-gray-200 px-8 py-4 bg-white flex items-center">
+        <input id="message-input" type="text" placeholder="Type your message..." class="flex-1 border border-gray-300 rounded-l-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+        <button id="send-message-btn" class="bg-blue-600 text-white rounded-r-lg px-4 py-2 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 lucide lucide-send-icon lucide-send"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var convId = document.getElementById('conversation-thread').dataset.conversationId;
+    var messagesList = document.getElementById('messages-list');
+    var input = document.getElementById('message-input');
+    var sendBtn = document.getElementById('send-message-btn');
+    var header = document.getElementById('conversation-header');
+    var avatar = document.getElementById('conversation-avatar');
+    var nameEl = document.getElementById('conversation-name');
+    var roleEl = document.getElementById('conversation-role');
+
+    function showError(message) {
+      let errorDiv = document.getElementById('chat-error-message');
+      if (!errorDiv) {
+        errorDiv = document.createElement('div');
+        errorDiv.id = 'chat-error-message';
+        errorDiv.className = 'fixed top-6 right-6 bg-red-500 text-white px-4 py-2 rounded shadow z-50';
+        document.body.appendChild(errorDiv);
+      }
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+      setTimeout(() => { errorDiv.style.display = 'none'; }, 4000);
+    }
+
+    function subscribeToConversation(conversationId) {
+      if (window.ConversationCable && conversationId) {
+        window.ConversationCable.subscribe(conversationId, function(data) {
+          if (data.error) {
+            if (data.error.includes('1000')) {
+              showError("You can't send a message over 1000 characters. Please shorten your message.");
+            } else if (data.error.includes('too quickly')) {
+              showError("You're sending messages too quickly. Please wait a few seconds before sending more.");
+            } else if (data.error.includes('Duplicate message')) {
+              showError("You've already sent this message recently. Please modify your message before sending again.");
+            } else {
+              showError(data.error);
+            }
+            return;
+          }
+          var isAdmin = data.sender_type === 'AdminUser';
+          var msgDiv = document.createElement('div');
+          msgDiv.className = 'flex' + (isAdmin ? ' justify-end' : '');
+          msgDiv.innerHTML = `<div class='${isAdmin ? 'bg-blue-600 text-white' : 'bg-white text-gray-700'} rounded-lg px-4 py-3 shadow max-w-xl'>${data.content}<div class='text-xs ${isAdmin ? 'text-blue-100' : 'text-gray-400'} mt-1'>${data.created_at}</div></div>`;
+          messagesList.appendChild(msgDiv);
+          messagesList.scrollTop = messagesList.scrollHeight;
+
+          var convItem = document.querySelector('.conversation-item[data-conversation-id="' + convId + '"]');
+          if (convItem) {
+            var lastMsgDiv = convItem.querySelector('.text-sm.mt-1.font-medium');
+            if (lastMsgDiv) lastMsgDiv.textContent = data.content;
+            var timeDiv = convItem.querySelector('.text-xs.text-gray-400.self-start');
+            if (timeDiv) timeDiv.textContent = data.created_at;
+            var convList = document.getElementById('conversation-list');
+            if (convList && convList.firstChild !== convItem) {
+              convList.removeChild(convItem);
+              convList.insertBefore(convItem, convList.firstChild);
+            }
+          }
+        });
+      }
+    }
+
+    subscribeToConversation(convId);
+
+    sendBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var content = input.value.trim();
+      if (content.length > 0 && window.ConversationCable) {
+        window.ConversationCable.sendMessage(convId, content);
+        input.value = '';
+      }
+    });
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        sendBtn.click();
+      }
+    });
+
+    
+    document.querySelectorAll('.conversation-item').forEach(function(item) {
+      item.addEventListener('click', function() {
+        
+        document.querySelectorAll('.conversation-item').forEach(function(i) { i.classList.remove('bg-blue-50'); });
+        item.classList.add('bg-blue-50');
+        
+        var newId = item.dataset.conversationId;
+        convId = newId;
+        
+        avatar.src = item.dataset.avatarUrl;
+        nameEl.innerHTML = item.dataset.name + ' <span class="text-xs text-green-500 ml-1">●</span>';
+        roleEl.textContent = item.dataset.role;
+        
+        messagesList.innerHTML = '';
+        fetch('/admin/support/messages?conversation_id=' + newId)
+          .then(resp => resp.json())
+          .then(data => {
+            data.messages.forEach(function(msg) {
+              var isAdmin = msg.sender_type === 'AdminUser';
+              var msgDiv = document.createElement('div');
+              msgDiv.className = 'flex' + (isAdmin ? ' justify-end' : '');
+              msgDiv.innerHTML = `<div class='${isAdmin ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'} text-sm rounded-lg px-4 py-3 shadow max-w-xl'>${msg.content}<div class='text-xs ${isAdmin ? 'text-blue-100' : 'text-gray-400'} mt-1'>${msg.created_at}</div></div>`;
+              messagesList.appendChild(msgDiv);
+            });
+            messagesList.scrollTop = messagesList.scrollHeight;
+          });
+        subscribeToConversation(newId);
+      });
+    });
+
+    var searchInput = document.getElementById('conversation-search');
+    searchInput.addEventListener('input', function() {
+      var query = searchInput.value.toLowerCase();
+      document.querySelectorAll('.conversation-item').forEach(function(item) {
+        var name = item.dataset.name.toLowerCase();
+        var lastMsg = item.querySelector('.text-sm.mt-1.font-medium').textContent.toLowerCase();
+        if (name.includes(query) || lastMsg.includes(query)) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+
+    document.querySelectorAll('.role-filter').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var selectedRole = btn.dataset.role;
+
+        document.querySelectorAll('.role-filter').forEach(function(b) {
+          b.classList.remove('bg-blue-100', 'text-blue-700');
+          b.classList.add('bg-gray-100', 'text-gray-700');
+        });
+        btn.classList.remove('bg-gray-100', 'text-gray-700');
+        btn.classList.add('bg-blue-100', 'text-blue-700');
+
+        document.querySelectorAll('.conversation-item').forEach(function(item) {
+          var role = item.dataset.role.toLowerCase();
+          if (selectedRole === 'all' || role === selectedRole) {
+            item.style.display = '';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>

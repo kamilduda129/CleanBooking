@@ -1,0 +1,223 @@
+
+<% @page_title = "Users" %>
+
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <h1 class="text-2xl font-semibold text-gray-900 mt-6 my-1"><%= @page_title %></h1>
+  <p class="text-gray-500 mb-6">Manage internal CleanBooking user accounts and permissions.</p>
+
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+    <div class="flex flex-col md:flex-row justify-between py-2 mb-4 gap-2">
+      <h2 class="text-lg text-gray-800 ml-2 mb-3 md:mb-0">All <%= @page_title %></h2>
+      <div class="flex items-center gap-2">
+        <div class="relative mr-3">
+          <%= form_with url: admin_users_path, method: :get, local: true, class: "flex items-center" do |f| %>
+            <div class="relative mr-3">
+              <%= f.text_field :search, 
+                  value: @search_query,
+                  placeholder: "Search users...", 
+                  class: "text-gray-700 text-sm p-6 py-2 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-10" %>
+              <% if @search_query.present? %>
+                <%= link_to admin_users_path, class: "absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600", style: "z-index:2;" do %>
+
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                <% end %>
+              <% end %>
+            </div>
+            <%= f.select :status, options_for_select([
+              ["All Users", "all"],
+              ["Active Users", "active"],
+              ["Inactive Users", "inactive"],
+              ["Suspended Users", "suspended"]
+            ], @status_filter), {}, onchange: "this.form.submit()", class: "text-gray-700 text-sm mr-3 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+
+            <%= f.submit "Filter", class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2" %>
+          <% end %>
+        </div>
+        <%= link_to new_admin_user_path, class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2" do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          Add New User
+        <% end %>
+      </div>
+    </div>
+
+    <% if @search_query.present? %>
+      <div class="mb-4 text-sm text-gray-600">
+        <% if @users.any? %>
+          Found <%= pluralize(@users.count, 'user') %> matching "<%= @search_query %>"
+        <% else %>
+          No users found matching "<%= @search_query %>"
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="overflow-x-auto relative">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">#</th>
+            <th class="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">User</th>
+            <th class="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Agency</th>
+            <th class="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Roles</th>
+            <th class="px-6 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">Created</th>
+            <th class="px-6 py-3 text-right font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @users.each_with_index do |user, idx| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap text-center text-gray-700"><%= idx + 1 %></td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <span class="inline-flex items-center px-2 py-2 bg-blue-100 rounded-md">
+                      <i data-lucide="user" class="w-5 h-5 text-blue-600"></i>
+                    </span>
+                  <div class="ml-4">
+                    <div class="text-base font-medium text-gray-900"><%= user.name %></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-left text-gray-700">
+                <%= user.agency&.name || '-' %>
+              </td>
+              <td class="px-6 py-4 text-left text-gray-700">
+                <div class="text-sm">
+                  <% if user.roles.any? %>
+                    <% first_role = user.roles.first %>
+                    <span class="font-medium bg-purple-100 text-purple-700 px-2 py-1 rounded-full"><%= first_role.name %></span>
+                    <% if user.roles.count > 1 %>
+                      <span class="text-gray-500">+<%= user.roles.count - 1 %> more</span>
+                    <% end %>
+                  <% else %>
+                    <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full">No roles</span>
+                  <% end %>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                <span class="inline-block <%= user.status_badge_class %> px-3 py-1 rounded-full text-xs font-medium">
+                  <%= user.status.titleize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center text-gray-700">
+                <div class="text-sm">
+                  <%= user.created_at.strftime("%Y-%m-%d") %>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right">
+                <div class="flex justify-end">
+                  <div class="relative" data-controller="dropdown">
+                    <button 
+                      data-action="click->dropdown#toggle"
+                      class="inline-flex items-center justify-center w-8 h-8 text-lg leading-4 font-medium rounded-lg text-gray-700"
+                    >
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="6" r="2"/>
+                        <circle cx="12" cy="12" r="2"/>
+                        <circle cx="12" cy="18" r="2"/>
+                      </svg>
+                    </button>
+                    <div 
+                      data-dropdown-target="menu"
+                      class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white z-50"
+                    >
+                      <div class="py-1" role="menu">
+                        <%= link_to edit_admin_user_path(user), 
+                            class: "flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100", 
+                            role: "menuitem" do %>
+                          <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                          </svg>
+                          Edit User
+                        <% end %>
+                        <% if user.status == 'active' %>
+                          <%= button_to disable_admin_user_path(user), 
+                              method: :post,
+                              class: "w-full flex items-center px-4 py-2 text-sm text-red-700 hover:bg-red-50", 
+                              role: "menuitem" do %>
+                            <i data-lucide="user-x" class="w-4 h-4 mr-3"></i>
+                            Deactivate User
+                          <% end %>
+                        <% else %>
+                          <%= button_to enable_admin_user_path(user), 
+                              method: :post,
+                              class: "w-full flex items-center px-4 py-2 text-sm text-green-700 hover:bg-green-50", 
+                              role: "menuitem" do %>
+                            <i data-lucide="user-check" class="w-4 h-4 mr-3"></i>
+                            Active User
+                          <% end %>
+                        <% end %>
+                        <%= button_to reset_password_admin_user_path(user), 
+                            method: :post,
+                            data: { confirm: "Are you sure you want to reset the password for #{user.name}? This will set their password to 'cleanbooking.io' and send them an email notification." },
+                            class: "w-full flex items-center px-4 py-2 text-sm text-orange-700 hover:bg-orange-50", 
+                            role: "menuitem" do %>
+                          <i data-lucide="key" class="w-4 h-4 mr-3"></i>
+                          Reset Password
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="mt-6 flex justify-center">
+      <nav class="flex items-center space-x-2" role="navigation" aria-label="Pagination">
+        <% if @users.prev_page %>
+          <%= link_to "Previous", url_for(page: @users.prev_page, search: @search_query, status: @status_filter), 
+              class: "px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50" %>
+        <% end %>
+        
+        <% (1..@users.total_pages).each do |page| %>
+          <% if page == @users.current_page %>
+            <span class="px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-300 rounded-md">
+              <%= page %>
+            </span>
+          <% else %>
+            <%= link_to page, url_for(page: page, search: @search_query, status: @status_filter), 
+                class: "px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50" %>
+          <% end %>
+        <% end %>
+        
+        <% if @users.next_page %>
+          <%= link_to "Next", url_for(page: @users.next_page, search: @search_query, status: @status_filter), 
+              class: "px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50" %>
+        <% end %>
+      </nav>
+    </div>
+    
+    <% if @users.empty? %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No users found</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          <% if @search_query.present? || @status_filter.present? %>
+            Try adjusting your search or filter criteria.
+          <% else %>
+            Get started by inviting a new user.
+          <% end %>
+        </p>
+        <% unless @search_query.present? || @status_filter.present? %>
+          <div class="mt-6">
+            <%= link_to new_admin_user_path, class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700" do %>
+              <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+              Add New User
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div> 

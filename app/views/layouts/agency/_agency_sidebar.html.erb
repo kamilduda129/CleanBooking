@@ -1,0 +1,66 @@
+<aside
+  :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+  class="fixed inset-y-0 left-0 z-40 flex flex-col w-64 h-screen transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 lg:translate-x-0 lg:static"
+>
+  <div class="flex items-center justify-center h-16 text-xl font-bold transition duration-75 ease-in cursor-pointer hover:bg-neutral-200">
+      <h1>CleanBooking</h1>
+  </div>
+  <%= render RubyUI::Separator%>
+    <div class="px-4 py-2 border-b border-gray-200">
+      <div class="flex items-center space-x-3">
+        <div class="flex items-center justify-center w-10 h-10 font-medium text-blue-700 bg-blue-100 rounded-full">
+          <%= @agency&.name&.first || 'A' %>
+        </div>
+        <div>
+        <div class="text-sm font-medium text-gray-900">
+          <%= @agency&.name || 'Unknown Agency' %>
+        </div>
+        <div class="text-xs text-gray-500">Agency # <%= @agency&.id || '12345' %> </div>
+      </div>
+    </div>
+  </div>
+  <div class="py-2 border-b border-gray-200 ">
+      <p class="px-3 mb-2 text-xs font-medium tracking-wider text-gray-500 uppercase size">Quick Actions</p>
+      <div class="flex flex-col px-3.5 space-y-3">
+
+          <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/agency/bookings/new') do %>
+              <div class="mr-2 text-blue-600 bg-blue-50 rounded-lg p-1.5">
+                <i data-lucide="calendar-plus" class="w-5 h-5 text-blue-600"></i>
+              </div>
+              <span>Create Booking</span>
+          <% end %>
+          <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/agency/quote/new') do %>
+              <div class="mr-2 text-violet-600 bg-violet-50 rounded-lg p-1.5">
+                <i data-lucide="file-text" class="w-5 h-5 text-violet-600"></i>
+              </div>
+              <span>New Quote</span>
+          <% end %>
+          <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/agency/invoice/new') do %>
+              <div class="mr-2 text-green-600 bg-green-50 rounded-lg p-1.5">
+                  <i data-lucide="receipt" class="w-5 h-5 text-green-600"></i>
+              </div>
+              <span>Create Invoice</span>
+          <% end %>
+          <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/agency/discounts/new') do %>
+              <div class="mr-2 text-orange-600 bg-orange-50 rounded-lg p-1.5">
+                <i data-lucide="tag" class="w-5 h-5 text-orange-600"></i>
+              </div>
+              <span>Add Discount</span>
+          <% end %>
+      </div>
+  </div>
+  <nav class="flex-1 px-1.5 py-2 space-y-2 overflow-y-auto text-sm">
+      <%= nav_link_to "Dashboard", "/agency", icon: '<i data-lucide="layout-dashboard" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Bookings", "/agency/bookings", icon: '<i data-lucide="calendar" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Schedule", "/agency/schedule", icon: '<i data-lucide="calendar-clock" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Cleaners", "/agency/cleaners", icon: '<i data-lucide="user-check" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Customers", "/agency/customers",icon: '<i data-lucide="users" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Discounts", "/agency/discounts", icon: '<i data-lucide="tag" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Domain", "/agency/domain", icon: '<i data-lucide="globe" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Giftcards", "/agency/gift_cards", icon: '<i data-lucide="gift" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Services", "/agency/services", icon: '<i data-lucide="settings" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Teams", "/agency/teams", icon: '<i data-lucide="users" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Help & Support", "/agency/help", icon: '<i data-lucide="help-circle" class="mr-3"></i>'.html_safe %>
+      <%= nav_link_to "Live Chat", "/agency/live_chat", icon: '<i data-lucide="message-square" class="mr-3"></i>'.html_safe %>
+  </nav>
+</aside>

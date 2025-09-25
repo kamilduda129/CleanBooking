@@ -1,0 +1,119 @@
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <h1 class="text-2xl font-semibold text-gray-900 mt-6 my-1"><%= @page_title %></h1>
+  <p class="text-gray-500 mb-6">Create a new subscription package for agencies.</p>
+
+  <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+    <%= form_with model: @package, url: admin_packages_path, method: :post, class: "space-y-6" do |f| %>
+      <% if @package.errors.any? %>
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <h3 class="text-sm font-medium text-red-600">Please fill in all required fields. {@package.errors}</h3>
+    </div>
+      <% end %>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-6">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">Basic Information</h3>
+          
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Package Name" } %>
+            <%= f.text_field :name, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Package Description" } %>
+            <%= f.text_field :description, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Package Price ($)" } %>
+            <%= f.number_field :price, step: "0.01", min: "0", class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Duration" } %>
+            <%= f.select :duration, options_for_select([["Weekly", "week"], ["Monthly", "month"], ["Yearly", "year"]], @package.duration), { include_blank: "Select duration" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">Feature Limits</h3>
+          
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Service Limit" } %>
+            <%= f.number_field :service_limit, min: "0", class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Blog Limit" } %>
+            <%= f.number_field :blog_limit, min: "0", class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Project Limit" } %>
+            <%= f.number_field :project_limit, min: "0", class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Team Member Limit" } %>
+            <%= f.number_field :team_member_limit, min: "0", class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-6">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">Features</h3>
+          
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Custom Domain" } %>
+            <%= f.select :custom_domain, options_for_select([["Enable", "enable"], ["Disable", "disable"]], @package.custom_domain), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Multiple Theme" } %>
+            <%= f.select :multiple_theme, options_for_select([["Enable", "enable"], ["Disable", "disable"]], @package.multiple_theme), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Support" } %>
+            <%= f.select :support, options_for_select([["Enable", "enable"], ["Disable", "disable"]], @package.support), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "QR Code" } %>
+            <%= f.select :qr_code, options_for_select([["Enable", "enable"], ["Disable", "disable"]], @package.qr_code), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">Analytics & Status</h3>
+          
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Facebook Pixel" } %>
+            <%= f.select :facebook_pixel, options_for_select([["Enable", "enable"], ["Disable", "disable"]], @package.facebook_pixel), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Google Analytics" } %>
+            <%= f.select :google_analytics, options_for_select([["Enable", "enable"], ["Disable", "disable"]], @package.google_analytics), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Is Featured?" } %>
+            <%= f.select :is_featured, options_for_select([["Yes", true], ["No", false]], @package.is_featured), { include_blank: "Select option" }, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+
+          <div>
+            <%= render RubyUI::FormFieldLabel.new(class: "text-gray-700 font-medium") { "Status" } %>
+            <%= f.select :status, options_for_select([["Active", "active"], ["Hidden", "hidden"], ["Archived", "archived"]], @package.status), {}, class: "w-full rounded-lg border border-gray-300 px-3 py-2 mt-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+          </div>
+    </div>
+  </div>
+
+      <div class="flex items-center justify-end space-x-4 pt-2 border-t border-gray-200">
+        <%= link_to "Cancel", admin_packages_path, class: "px-4 py-2 mt-6 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium transition" %>
+        <%= f.submit "Create Package", class: "px-4 py-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+<!-- Create Gift Card Modal -->
+<div class="hidden" data-modal-target="overlay">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/25" data-action="click->modal#close">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto" data-action="click->modal#stopPropagation">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-gray-900">Create New Gift Card</h2>
+        <button type="button" data-action="click->modal#close" class="text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <%= form_with model: GiftCard.new, url: agency_gift_cards_path, method: :post, class: "space-y-6" do |f| %>
+        <!-- Amount -->
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-700">Amount</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <span class="text-gray-500 sm:text-sm">$</span>
+            </div>
+            <%= f.number_field :amount, step: 1, min: 1, max: 50000, placeholder: "0.00", required: true,
+              oninput: "if (this.value !== '' && Number(this.value) > 50000) this.value = 50000",
+              class: "pl-7 w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+        </div>
+
+        <!-- Expiration Date -->
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-700">Expiration Date</label>
+          <%= f.date_field :expires_at, required: true, min: Date.tomorrow.strftime('%Y-%m-%d'),
+              class: "w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        </div>
+
+        <!-- Recipient Name -->
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-700">Recipient Name</label>
+          <%= f.text_field :recipient_name, placeholder: "Enter recipient name", required: true,
+              class: "w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        </div>
+
+        <!-- Recipient Email -->
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-700">Recipient Email</label>
+          <%= f.email_field :recipient_email, placeholder: "Enter recipient email", required: true,
+              class: "w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        </div>
+
+        <!-- Personal Message -->
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-700">Personal Message (Optional)</label>
+          <%= f.text_area :personal_message, rows: 3, placeholder: "Add a personal message...", 
+              class: "w-full px-3 py-2 border border-gray-300 bg-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+        </div>
+
+        <!-- Send Email Checkbox -->
+        <div class="flex items-center">
+          <%= check_box_tag :send_email, 'true', false, 
+              class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" %>
+          <label for="send_email" class="ml-3 text-sm text-gray-700">
+            Send gift card to recipient via email
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end pt-4 space-x-3 border-t border-gray-200">
+          <button type="button" data-action="click->modal#close" 
+              class="px-4 py-2 text-sm font-medium text-gray-700 transition bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            Cancel
+          </button>
+          <%= f.submit "Create Gift Card", 
+              class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

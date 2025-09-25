@@ -1,0 +1,51 @@
+<aside
+  :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+  class="fixed inset-y-0 left-0 z-40 flex flex-col w-64 h-screen transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 lg:translate-x-0 lg:static"
+>
+  <div class="flex items-center justify-center text-blue-600 h-16 text-xl font-bold transition duration-75 ease-in cursor-pointer border-b border-gray-200 hover:bg-neutral-200">
+      <h1>CleanBooking</h1>
+  </div>
+  
+  <div class="py-2 border-b border-gray-200">
+    <p class="px-3 mb-2 text-xs font-medium tracking-wider text-gray-500 uppercase">Quick Actions</p>
+    <div class="flex flex-col px-3.5 space-y-3">
+      <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/admin/agencies/new') do %>
+        <div class="mr-2 text-blue-600 bg-blue-50 rounded-lg p-1.5">
+          <i data-lucide="plus" class="w-5 h-5 text-blue-600"></i>
+        </div>
+        <span>Add Agency</span>
+      <% end %>
+      <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/admin/users/new') do %>
+        <div class="mr-2 text-violet-600 bg-violet-50 rounded-lg p-1.5">
+          <i data-lucide="user-plus" class="w-5 h-5 text-violet-600"></i>
+        </div>
+        <span>Add User</span>
+      <% end %>
+      <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/admin/packages/new') do %>
+        <div class="mr-2 text-green-600 bg-green-50 rounded-lg p-1.5">
+          <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
+        </div>
+        <span>Create Package</span>
+      <% end %>
+      <%= render RubyUI::Button.new(variant: :quick_action, size: :quick_action, nav_link_to: '/admin/roles/new') do %>
+        <div class="mr-2 text-orange-600 bg-orange-50 rounded-lg p-1.5">
+          <i data-lucide="shield" class="w-5 h-5 text-orange-600"></i>
+        </div>
+        <span>Add Role</span>
+      <% end %>
+    </div>
+  </div>
+  
+  <nav class="flex-1 px-1.5 py-2 space-y-2 overflow-y-auto text-sm">
+    <%= nav_link_to "Dashboard", "/admin", icon: '<i data-lucide="layout-dashboard" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Agencies", "/admin/agencies", icon: '<i data-lucide="building" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Users", "/admin/users", icon: '<i data-lucide="users" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Roles", "/admin/roles", icon: '<i data-lucide="shield" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Packages", "/admin/packages", icon: '<i data-lucide="paintbrush" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Frontend Settings", "/admin/frontend-settings", icon: '<i data-lucide="settings" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Website Settings", "/admin/website-settings", icon: '<i data-lucide="globe" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Support Chat", "/admin/support-chat", icon: '<i data-lucide="message-square" class="mr-3"></i>'.html_safe %>
+    <%= nav_link_to "Help", "/admin/help", icon: '<i data-lucide="help-circle" class="mr-3"></i>'.html_safe %>
+  </nav>
+</aside>
+

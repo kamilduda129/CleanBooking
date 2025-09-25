@@ -1,0 +1,810 @@
+<div class="bg-white border-b border-gray-200 py-4 px-6 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+  <button onclick="window.history.back()" class="text-gray-500 hover:text-gray-700 flex items-center text-sm font-medium">
+    <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+    Back
+  </button>
+  <div class="flex space-x-3">
+    <button class="px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50">Save as Quote</button>
+    <button type="submit" form="booking-form" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Update Booking</button>
+  </div>
+</div>
+
+<div class="p-6 max-w-7xl mx-auto">
+  <%= form_with model: @booking, url: agency_booking_path(@booking), method: :patch, local: true, html: { id: "booking-form" } do |f| %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-y-6 lg:gap-6 items-start">
+      <!-- Left: Form Sections (scrollable) -->
+      <div class="col-span-2 bg-white rounded-2xl shadow lg:mb-0 overflow-y-auto max-h-screen">
+        <div class="flex items-center justify-between p-6 border-b border-gray-100">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="user" class="w-8 h-8 text-blue-500 rounded-full bg-blue-100 p-1"></i>
+            <span class="text-lg font-semibold text-blue-600">Account Details</span>
+          </div>
+          <button class="text-blue-600 text-sm font-medium hover:underline" data-controller="agency-booking-accordion" data-action="click->agency-booking-accordion#expandAll">Expand All</button>
+        </div>
+        <div class="divide-y divide-gray-200">
+          <!-- Who (Accordion) -->
+          <div data-controller="ruby-ui--accordion" class="p-6 border-b border-gray-200">
+            <button type="button" data-action="click->ruby-ui--accordion#toggle" class="flex items-center w-full justify-between text-left focus:outline-none">
+              <span class="flex items-center">
+                <i data-lucide="user" class="w-7 h-7 mr-2 text-gray-400 rounded-full bg-gray-100 p-1"></i>
+                <span class="font-medium text-lg text-gray-700">Who</span>
+              </span>
+              <i data-lucide="chevron-down" data-ruby-ui--accordion-target="icon" class="w-4 h-4 text-gray-400 transition-transform"></i>
+            </button>
+            <div data-ruby-ui--accordion-target="content" class="overflow-hidden transition-all" style="height:0;">
+              <div class="pt-6 pb-2 px-2">
+                <!-- Who Section -->
+                <div class="mb-4">
+                  <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_customer_email">
+                    <span class="text-red-500 mr-1">*</span>Email<span class="text-red-500 ml-1">*</span>
+                  </label>
+                  <%= f.email_field :customer_email, required: true, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="flex gap-4 mb-4">
+                  <div class="flex-1">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_customer_first_name">
+                      <span class="text-red-500 mr-1">*</span>First Name<span class="text-red-500 ml-1">*</span>
+                    </label>
+                    <%= f.text_field :customer_first_name, required: true, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                  </div>
+                  <div class="flex-1">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_customer_last_name">
+                      <span class="text-red-500 mr-1">*</span>Last Name<span class="text-red-500 ml-1">*</span>
+                    </label>
+                    <%= f.text_field :customer_last_name, required: true, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                  </div>
+                </div>
+                <div class="flex justify-end mt-4">
+                  <button type="button" data-accordion-continue="1" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Continue</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Where (Accordion) -->
+          <div data-controller="ruby-ui--accordion" data-ruby-ui--accordion-open-value="true" class="p-6 border-b border-gray-200">
+            <button type="button" data-action="click->ruby-ui--accordion#toggle" class="flex items-center w-full justify-between text-left focus:outline-none">
+              <span class="flex items-center">
+                <i data-lucide="map-pin" class="w-7 h-7 mr-2 text-gray-400 rounded-full bg-gray-100 p-1"></i>
+                <span class="font-medium text-lg text-gray-700">Where</span>
+              </span>
+              <i data-lucide="chevron-down" data-ruby-ui--accordion-target="icon" class="w-4 h-4 text-gray-400 transition-transform"></i>
+            </button>
+            <div data-ruby-ui--accordion-target="content" class="overflow-hidden transition-all" style="height:0;">
+              <div class="pt-6 pb-2 px-2">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_where_address">
+                      <span class="text-red-500 mr-1">*</span>Address
+                    </label>
+                    <%= f.text_field :where_address, required: true, placeholder: "Address*", class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400" %>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_where_city">
+                      <span class="text-red-500 mr-1">*</span>City
+                    </label>
+                    <%= f.text_field :where_city, required: true, placeholder: "City*", class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400" %>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_where_state">
+                      <span class="text-red-500 mr-1">*</span>State
+                    </label>
+                    <%= f.select :where_state, [['New York', 'NY'], ['California', 'CA'], ['Texas', 'TX'], ['Florida', 'FL']], { prompt: 'Please select state', required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400" %>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_where_zip">
+                      <span class="text-red-500 mr-1">*</span>Zip Code
+                    </label>
+                    <%= f.text_field :where_zip, required: true, placeholder: "XXXXX", class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400" %>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="block text-sm font-semibold text-gray-700 mb-1" for="booking_where_phone">
+                    <span class="text-red-500 mr-1">*</span>Phone
+                  </label>
+                  <div class="flex">
+                    <select class="px-3 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-700" style="min-width: 80px;">
+                      <option value="US">US</option>
+                      <option value="CA">CA</option>
+                    </select>
+                    <%= f.text_field :where_phone, required: true, placeholder: "Phone*", class: "w-full px-3 py-2 text-gray-700 border-t border-b border-r border-gray-300 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400" %>
+                  </div>
+                </div>
+                <div class="flex justify-end mt-4 space-x-3">
+                  <button type="button" data-accordion-back="0" class="px-5 py-2 border border-blue-600 text-blue-600 bg-white rounded-lg text-sm font-medium hover:bg-blue-50">
+                    &lt;&lt; Back
+                  </button>
+                  <button type="button" data-accordion-continue="2" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Continue</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- What (Accordion) -->
+          <div data-controller="ruby-ui--accordion" data-ruby-ui--accordion-open-value="true" class="p-6 border-b border-gray-200">
+            <button type="button" data-action="click->ruby-ui--accordion#toggle" class="flex items-center w-full justify-between text-left focus:outline-none">
+              <span class="flex items-center">
+                <i data-lucide="file-text" class="w-7 h-7 mr-2 text-gray-400 rounded-full bg-gray-100 p-1"></i>
+                <span class="font-medium text-lg text-gray-700">What</span>
+              </span>
+              <i data-lucide="chevron-down" data-ruby-ui--accordion-target="icon" class="w-4 h-4 text-gray-400 transition-transform"></i>
+            </button>
+            <div data-ruby-ui--accordion-target="content" class="overflow-hidden transition-all" style="height:0;">
+              <div class="pt-6 pb-2 px-2">
+                <div class="mb-4">
+                  <%= f.label :frequency_of_service, raw('<span class="text-red-500 mr-1">*</span>Frequency of Service'), class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :frequency_of_service, options_for_select([["One Time", "one_time"], ["Weekly", "weekly"], ["Bi-Weekly", "bi_weekly"], ["Monthly", "monthly"]], @booking.frequency_of_service), { required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :type_of_service, raw('<span class="text-red-500 mr-1">*</span>Type of Service'), class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :type_of_service, options_for_select(@services.map { |s| [s.name, s.slug || s.id] }, @booking.type_of_service), { required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :total_sq_ft, raw('<span class="text-red-500 mr-1">*</span>Total Sq Ft (Sft)'), class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :total_sq_ft, options_for_select([["< 799", "less_than_799"], ["800 - 1199", "800_to_1199"], ["1200 - 1599", "1200_to_1599"], ["1600+", "1600_plus"]], @booking.total_sq_ft), { required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :total_bedrooms, raw('<span class="text-red-500 mr-1">*</span>Total Bedrooms'), class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :total_bedrooms, options_for_select([["1 Bedroom", "1_bedroom"], ["2 Bedrooms", "2_bedrooms"], ["3 Bedrooms", "3_bedrooms"], ["4+ Bedrooms", "4_plus_bedrooms"]], @booking.total_bedrooms), { required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :total_bathrooms, raw('<span class="text-red-500 mr-1">*</span>Total Bathrooms'), class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :total_bathrooms, options_for_select([["1 Bathroom", "1_bathroom"], ["2 Bathrooms", "2_bathrooms"], ["3 Bathrooms", "3_bathrooms"], ["4+ Bathrooms", "4_plus_bathrooms"]], @booking.total_bathrooms), { required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :dirt_code, raw('<span class="text-red-500 mr-1">*</span>Dirt Code (Sm)'), class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :dirt_code, options_for_select([["1-4", "1_to_4"], ["5-8", "5_to_8"]], @booking.dirt_code), { required: true }, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4">
+                  <div class="flex items-center mb-2">
+                    <input type="checkbox" id="select_all" class="mr-2" />
+                    <label for="select_all" class="text-sm font-semibold text-gray-700">Select All</label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
+                    <div><input type="checkbox" id="dogs" class="mr-2 checklist-checkbox" data-checklist-item="dogs" /><label class="font-sm" for="dogs">Dogs</label></div>
+                    <div><input type="checkbox" id="inside_cabinets" class="mr-2 checklist-checkbox" data-checklist-item="inside_cabinets" /><label for="inside_cabinets">Inside Cabinets</label></div>
+                    <div><input type="checkbox" id="cats" class="mr-2 checklist-checkbox" data-checklist-item="cats" /><label for="cats">Cats</label></div>
+                    <div><input type="checkbox" id="load_of_laundry" class="mr-2 checklist-checkbox" data-checklist-item="load_of_laundry" />
+                      <%= f.number_field :load_of_laundry, min: 1, class: "w-16 px-2 py-1 border border-gray-300 rounded mr-2" %>
+                      <label for="load_of_laundry" class="ml-1">Load of Laundry</label></div>
+                    <div><input type="checkbox" id="inside_windows" class="mr-2 checklist-checkbox" data-checklist-item="inside_windows" /><label for="inside_windows">Inside Windows</label></div>
+                    <div><input type="checkbox" id="inside_oven" class="mr-2 checklist-checkbox" data-checklist-item="inside_oven" /><label for="inside_oven">Inside the Oven</label></div>
+                    <div><input type="checkbox" id="inside_fridge" class="mr-2 checklist-checkbox" data-checklist-item="inside_fridge" /><label for="inside_fridge">Inside the Fridge</label></div>
+                    <div><input type="checkbox" id="baseboards" class="mr-2 checklist-checkbox" data-checklist-item="baseboards" /><label for="baseboards">Baseboards</label></div>
+                    <div><input type="checkbox" id="walls" class="mr-2 checklist-checkbox" data-checklist-item="walls" /><label for="walls">Walls</label></div>
+                    <div><input type="checkbox" id="dishes" class="mr-2 checklist-checkbox" data-checklist-item="dishes" />
+                      <%= f.number_field :dishes, min: 1, class: "w-16 px-2 py-1 border border-gray-300 rounded mr-2" %>
+                      <label for="dishes" class="ml-1">Dishes</label></div>
+                  </div>
+                  <%= f.hidden_field :checklist_items, id: "booking_checklist_items" %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :checklist, "Attach Checklist", class: "block text-base font-semibold text-gray-700 mb-2" %>
+                  <%= f.select :checklist,
+                        options_for_select([["Please select", ""], ["Standard Checklist", "standard_checklist"], ["Deep Clean Checklist", "deep_clean_checklist"]], @booking.checklist),
+                        {},
+                        class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400"
+                  %>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :duration_option, "Duration", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <div class="flex flex-col gap-3 mt-2">
+                    <label class="flex items-center gap-2 text-base font-medium text-gray-700">
+                      <%= f.radio_button :duration_option, "02:00", checked: @booking.duration_option == "02:00", class: "accent-purple-600" %>
+                      <span>2 hours <span class="text-xs text-gray-500 ml-1">(recommended)</span></span>
+                    </label>
+                    <label class="flex items-center gap-2 text-base font-medium text-gray-700">
+                      <%= f.radio_button :duration_option, "choose_option", checked: @booking.duration_option == "choose_option", class: "accent-purple-600" %>
+                      <span>Choose your option</span>
+                      <%= f.select :duration_option, options_for_select([["02:00", "02:00"], ["01:00", "01:00"], ["03:00", "03:00"], ["04:00", "04:00"]], @booking.duration_option), class: "border border-gray-300 rounded px-2 py-1 w-24 ml-2" %>
+                      <span class="ml-2">hours</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <%= f.label :extras, "Extras", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.text_field :extras, placeholder: "Enter additional services (comma separated)", class: "w-full px-3 py-2 border border-gray-300 rounded-lg" %>
+                </div>
+      <div class="mb-4">
+                  <%= f.label :discount_code, "Discount Code (or leave this blank)", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.text_field :discount_code, class: "w-full px-3 py-2 border border-gray-300 rounded-lg" %>
+                </div>
+                <div class="mb-4 flex space-x-2">
+                  <div class="flex-1">
+                    <%= f.label :price_adjustment, "Price Adjustment", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                    <div class="flex space-x-2">
+                      <div class="w-1/2">
+                        <%= f.number_field :price_adjustment, class: "w-full px-3 py-2 border border-gray-300 rounded-lg" %>
+                        <div class="text-sm text-gray-700 mt-1">The amount to adjust</div>
+                      </div>
+                      <div class="w-1/2">
+                        <%= f.number_field :price_final, class: "w-full px-3 py-2 border border-gray-300 rounded-lg" %>
+                        <div class="text-sm text-gray-700 mt-1">Final price</div>
+                      </div>
+                    </div>
+                  </div>
+      </div>
+      <div class="mb-4">
+                    <%= f.label :price_adjustment_comment, "Price adjustment comment", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                    <%= f.text_area :price_adjustment_comment, rows: 2, class: "w-full px-3 py-2 border border-gray-300 rounded-lg" %>
+                  </div>
+                <div class="mb-4 flex items-center">
+                  <%= f.check_box :price_adjustment, class: "mr-2" %>
+                  <label for="price_adjustment" class="text-sm text-gray-700">Price Adjustment only applies to this booking</label>
+      </div>
+      <div class="mb-4">
+                  <%= f.label :tip, "Tip ($)", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <div class="relative">
+                    <%= f.number_field :tip, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400" %>
+                  </div>
+      </div>
+      <div class="mb-4">
+                  <%= f.label :payment_method, "Payment method", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+                  <%= f.select :payment_method,
+                    options_for_select(
+                      [["Select an option", "", { disabled: true, selected: true }], ["Credit Card", "credit_card"], ["Cash", "cash"], ["Other", "other"]],
+                      @booking.payment_method.presence
+                    ),
+                    { required: true },
+                    class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition" %>                </div>
+                  <div class="flex justify-end mt-4 space-x-3">
+                    <button type="button" data-accordion-back="1" class="px-5 py-2 border border-blue-600 text-blue-600 bg-white rounded-lg text-sm font-medium hover:bg-blue-50">
+                      &lt;&lt; Back
+                    </button>
+                    <button type="button" data-accordion-continue="3" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Continue</button>
+                  </div>
+              </div>
+            </div>
+          </div>
+          <!-- When (Accordion) -->
+          <div data-controller="ruby-ui--accordion" data-ruby-ui--accordion-open-value="true" class="p-6 border-b border-gray-200">
+            <button type="button" data-action="click->ruby-ui--accordion#toggle" class="flex items-center w-full justify-between text-left focus:outline-none">
+              <span class="flex items-center">
+                <i data-lucide="clock" class="w-7 h-7 mr-2 text-gray-400 rounded-full bg-gray-100 p-1"></i>
+                <span class="font-medium text-lg text-gray-700">When</span>
+              </span>
+              <i data-lucide="chevron-down" data-ruby-ui--accordion-target="icon" class="w-4 h-4 text-gray-400 transition-transform"></i>
+            </button>
+            <div data-ruby-ui--accordion-target="content" class="overflow-hidden transition-all" style="height:0;">
+              <div class="pt-6 pb-2 px-2">
+                <div class="flex flex-col md:flex-row md:space-x-6 mb-4 justify-between">
+                  <div class="md:flex-1 mb-4 md:mb-0">
+                    <label class="block text-sm font-bold text-gray-700 mb-1" for="booking_scheduled_date">
+                      <span class="text-red-500 mr-1">*</span>Date
+                    </label>
+                    <div class="relative">
+                      <%= f.date_field :scheduled_date, required: true, class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400 pr-10" %>
+                      <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="md:flex-1">
+                    <label class="block text-sm font-bold text-gray-700 mb-1" for="booking_scheduled_hour">
+
+                      <span class="text-red-500 mr-1">*</span>Time
+                    </label>
+                    <div class="flex space-x-3 justify-between">
+                      <%= f.select :scheduled_hour, options_for_select([['Hour', '']] + Array.new(24) { |i| [i.to_s.rjust(2, '0'), i] }, @booking.scheduled_hour), class: "px-5 py-3 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400" %>
+                      <%= f.select :scheduled_minute, options_for_select([['Minute', '']] + Array.new(60) { |i| [i.to_s.rjust(2, '0'), i] }, @booking.scheduled_minute), class: "px-5 py-3 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400" %>
+                      <%= f.select :scheduled_period, options_for_select([['AM', 'AM'], ['PM', 'PM']], @booking.scheduled_period), { prompt: 'AM' }, class: "px-5 py-3 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400" %>
+                    </div>
+                  </div>
+      </div>
+      <div class="mb-4">
+                  <%= f.label :timezone, "Timezone", class: "block text-sm font-bold text-gray-700 mb-1" %>
+                  <%= f.select :timezone,
+                        options_for_select([
+                          ["Pacific Time (PT)", "Pacific Time (PT)"],
+                          ["Mountain Time (MT)", "Mountain Time (MT)"],
+                          ["Central Time (CT)", "Central Time (CT)"],
+                          ["Eastern Time (ET)", "Eastern Time (ET)"]
+                        ], @booking.timezone),
+                        {},
+                        class: "w-full px-5 py-3 text-gray-700 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white transition placeholder-gray-400"
+                  %>
+      </div>
+      <div class="mb-4">
+                  <%= f.label :available_time_slots, "Available Time Slots", class: "block text-sm font-bold text-gray-700 mb-2" %>
+                  <div class="flex flex-wrap gap-4 justify-between">
+                    <button type="button" data-time-slot="9:00 AM" class="px-8 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-blue-50 focus:outline-none font-medium">9:00 AM</button>
+                    <button type="button" data-time-slot="10:00 AM" class="px-8 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-blue-50 focus:outline-none font-medium">10:00 AM</button>
+                    <button type="button" data-time-slot="11:00 AM" class="px-8 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-blue-50 focus:outline-none font-medium">11:00 AM</button>
+                    <button type="button" data-time-slot="1:00 PM" class="px-8 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-blue-50 focus:outline-none font-medium">1:00 PM</button>
+                  </div>
+                </div>
+                <div class="flex justify-end mt-4 space-x-3">
+                  <button type="button" data-accordion-back="2" class="px-5 py-2 border border-blue-600 text-blue-600 bg-white rounded-lg text-sm font-medium hover:bg-blue-50">
+                    &lt;&lt; Back
+                  </button>
+                  <button type="button" data-accordion-continue="4" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Continue</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Cleaners (Accordion) -->
+          <div data-controller="ruby-ui--accordion" data-ruby-ui--accordion-open-value="true" class="p-6 border-b border-gray-200">
+            <button type="button" data-action="click->ruby-ui--accordion#toggle" class="flex items-center w-full justify-between text-left focus:outline-none">
+              <span class="flex items-center">
+                <i data-lucide="users" class="w-7 h-7 mr-2 text-gray-400 rounded-full bg-gray-100 p-1"></i>
+                <span class="font-medium text-lg text-gray-700">Cleaners</span>
+              </span>
+              <i data-lucide="chevron-down" data-ruby-ui--accordion-target="icon" class="w-4 h-4 text-gray-400 transition-transform"></i>
+            </button>
+            <div data-ruby-ui--accordion-target="content" class="overflow-hidden transition-all" style="height:0;">
+              <div class="pt-6 pb-2 px-2">
+                <div class="mb-6">
+                  <label class="block text-sm font-bold text-gray-700 mb-2">Assignment Type</label>
+                  <div class="flex flex-col gap-2">
+                    <label class="flex items-center text-base font-medium text-gray-700">
+                      <%= f.radio_button :assignment_type, "individual", checked: @booking.assignment_type == "individual", class: "mr-2 accent-purple-600", onclick: "toggleCleanerTeam()" %>
+                      Individual Cleaner
+                    </label>
+                    <label class="flex items-center text-base font-medium text-gray-700">
+                      <%= f.radio_button :assignment_type, "team", checked: @booking.assignment_type == "team", class: "mr-2 accent-purple-600", onclick: "toggleCleanerTeam()" %>
+                      Cleaning Team
+                    </label>
+                  </div>
+                </div>
+                <label id="select-label" class="block text-sm font-semibold text-gray-700 mb-1">
+                  Select Cleaner
+                </label>
+                <%= f.collection_select :cleaner_id, @cleaners, :id, :name, { prompt: "Select a cleaner" }, { id: "booking_cleaner_id", class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2" } %>
+                <%= f.select :team_id, [["Select a cleaning team", nil], ["Team Alpha", 1], ["Team Beta", 2]], {}, { id: "booking_team_id", class: "w-full px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2", style: "display:none;" } %>
+                <p class="text-gray-500 text-sm mt-2">Teams and individual cleaners can be managed in the Teams section</p>
+                <div class="flex justify-end mt-4 space-x-3">
+                  <button type="button" data-accordion-back="3" class="px-5 py-2 border border-blue-600 text-blue-600 bg-white rounded-lg text-sm font-medium hover:bg-blue-50">
+                    &lt;&lt; Back
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Right: Summary Card (fixed) -->
+      <div class="bg-white rounded-2xl shadow p-8 h-fit">
+      <div class="mb-6">
+
+            <span class="text-lg font-semibold text-blue-600">Summary</span>
+          </div>
+          <div class="space-y-3 text-gray-700">
+            <%# Location %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="map-pin" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-city-state">
+                <% if @booking.where_city.present? || @booking.where_state.present? %>
+                  <%= @booking.where_city %><%= @booking.where_city.present? && @booking.where_state.present? ? ', ' : '' %><%= @booking.where_state %>
+                <% else %>
+                  City, State
+                <% end %>
+              </span>
+            </div>
+            <%# Frequency %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="refresh-ccw" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-frequency">
+                <% if @booking.frequency_of_service.present? %>
+                  <%= @booking.frequency_of_service.titleize %>
+                <% else %>
+                  Frequency
+                <% end %>
+              </span>
+            </div>
+            <%# Service Type %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="home" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-type">
+                <% if @booking.type_of_service.present? %>
+                  <%= @services.find { |s| s.slug == @booking.type_of_service || s.id.to_s == @booking.type_of_service }&.name || @booking.type_of_service.titleize %>
+                <% else %>
+                  Type of Service
+                <% end %>
+              </span>
+            </div>
+            <%# Size %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="square" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-sqft">
+                <% if @booking.total_sq_ft.present? %>
+                  <%= @booking.total_sq_ft %>
+                <% else %>
+                  Sq Ft
+                <% end %>
+              </span>
+            </div>
+            <%# Bedrooms %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="bed" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-bedrooms">
+                <% if @booking.total_bedrooms.present? %>
+                  <%= @booking.total_bedrooms.gsub('_', ' ').titleize %>
+                <% else %>
+                  Bedrooms
+                <% end %>
+              </span>
+            </div>
+            <%# Bathrooms %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="shower-head" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-bathrooms">
+                <% if @booking.total_bathrooms.present? %>
+                  <%= @booking.total_bathrooms.gsub('_', ' ').titleize %>
+                <% else %>
+                  Bathrooms
+                <% end %>
+              </span>
+            </div>
+            <%# Date %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-date">
+                <% if @booking.scheduled_date.present? %>
+                  <%= @booking.scheduled_date.strftime('%B %d, %Y') %>
+                <% else %>
+                  Date
+                <% end %>
+              </span>
+            </div>
+            <%# Team/Cleaner %>
+            <div class="flex items-center space-x-2">
+              <i data-lucide="users" class="w-5 h-5 text-gray-400"></i>
+              <span id="summary-team-cleaner">
+                <% checked_assignment = @booking.assignment_type %>
+                <% if checked_assignment == 'team' && @booking.team_id.present? %>
+                  <%= @booking.team&.name || 'Team' %>
+                <% elsif checked_assignment == 'individual' && @booking.cleaner_id.present? %>
+                  <%= @booking.cleaner&.name || 'Cleaner' %>
+                <% else %>
+                  Cleaner/Team
+                <% end %>
+              </span>
+            </div>
+          </div>
+          <div class="border-t border-gray-200 my-6"></div>
+          <div class="space-y-2 text-gray-700">
+            <div class="flex justify-between"><span>Service</span><span class="font-semibold">$<%= @booking.price_final || '0.00' %></span></div>
+            <div class="flex justify-between"><span>Extras</span><span class="font-semibold">$<%= @booking.extras || '0.00' %></span></div>
+            <div class="flex justify-between"><span>Discount</span><span class="font-semibold">$0.00</div>
+            <div class="flex justify-between"><span>Tip</span><span class="font-semibold">$<%= @booking.tip || '0.00' %></span></div>
+          </div>
+          <div class="border-t border-gray-200 my-4"></div>
+          <div class="flex justify-between text-lg font-semibold">
+            <span class="text-blue-600">Total</span>
+            <span class="text-blue-600">$<%= @booking.price_final || '0.00' %></span>
+          </div>
+      </div>
+      </div>
+    <% end %>
+  </div>
+
+
+<script>
+  function toggleCleanerTeam() {
+    const checked = document.querySelector('input[name="booking[assignment_type]"]:checked');
+    if (!checked) return;
+    const isTeam = checked.value === 'team';
+    const cleanerSelect = document.getElementById('booking_cleaner_id');
+    const teamSelect = document.getElementById('booking_team_id');
+    const selectLabel = document.getElementById('select-label');
+    if (cleanerSelect && teamSelect && selectLabel) {
+      cleanerSelect.style.display = isTeam ? 'none' : '';
+      teamSelect.style.display = isTeam ? '' : 'none';
+      selectLabel.textContent = isTeam ? 'Select Team' : 'Select Cleaner';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', toggleCleanerTeam);
+
+  // Helper to open/close accordions by index
+  function openAccordion(index) {
+    const accordions = document.querySelectorAll('[data-controller="ruby-ui--accordion"]');
+    accordions.forEach((acc, i) => {
+      const content = acc.querySelector('[data-ruby-ui--accordion-target="content"]');
+      const icon = acc.querySelector('[data-ruby-ui--accordion-target="icon"]');
+      if (i === index) {
+        content.style.height = 'auto';
+        acc.classList.add('open');
+        if (icon) icon.classList.add('rotate-180');
+      } else {
+        content.style.height = '0';
+        acc.classList.remove('open');
+        if (icon) icon.classList.remove('rotate-180');
+      }
+    });
+  }
+  // Attach event listeners to Continue/Back buttons after DOM loads
+  window.addEventListener('DOMContentLoaded', function() {
+    const continueBtns = document.querySelectorAll('[data-accordion-continue]');
+    const backBtns = document.querySelectorAll('[data-accordion-back]');
+    continueBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const next = parseInt(btn.getAttribute('data-accordion-continue'), 10);
+        openAccordion(next);
+      });
+    });
+    backBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const prev = parseInt(btn.getAttribute('data-accordion-back'), 10);
+        openAccordion(prev);
+      });
+    });
+    // Open the first accordion by default
+    openAccordion(0);
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.querySelector('input[name="booking[customer_email]"]');
+    const firstNameInput = document.querySelector('input[name="booking[customer_first_name]"]');
+    const lastNameInput = document.querySelector('input[name="booking[customer_last_name]"]');
+
+    if (!emailInput) return;
+
+    emailInput.addEventListener('blur', function() {
+      const email = emailInput.value.trim();
+      if (!email) return;
+
+      fetch(`/agency/customers/lookup?email=${encodeURIComponent(email)}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.found) {
+            firstNameInput.value = data.first_name || '';
+            lastNameInput.value = data.last_name || '';
+            firstNameInput.readOnly = true;
+            lastNameInput.readOnly = true;
+          } else {
+            firstNameInput.value = '';
+            lastNameInput.value = '';
+            firstNameInput.readOnly = false;
+            lastNameInput.readOnly = false;
+          }
+        });
+    });
+  });
+
+  document.querySelectorAll('[data-time-slot]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const time = btn.getAttribute('data-time-slot'); // e.g., "9:00 AM"
+      const [hourMinute, period] = time.split(' ');
+      let [hour, minute] = hourMinute.split(':');
+      // Remove leading zero
+      if (hour.length === 2 && hour[0] === '0') hour = hour[1];
+      document.getElementById('booking_scheduled_hour').value = hour;
+      document.getElementById('booking_scheduled_minute').value = minute;
+      document.getElementById('booking_scheduled_period').value = period;
+    });
+  });
+
+  // Expand/Collapse All button logic
+  document.addEventListener('DOMContentLoaded', function() {
+    const expandAllBtn = document.querySelector('[data-action="click->agency-booking-accordion#expandAll"]');
+    if (expandAllBtn) {
+      expandAllBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const accordions = document.querySelectorAll('[data-controller="ruby-ui--accordion"]');
+        const allOpen = Array.from(accordions).every(acc => acc.classList.contains('open'));
+        if (allOpen) {
+          // Collapse all
+          accordions.forEach(acc => {
+            const content = acc.querySelector('[data-ruby-ui--accordion-target="content"]');
+            const icon = acc.querySelector('[data-ruby-ui--accordion-target="icon"]');
+            content.style.height = '0';
+            acc.classList.remove('open');
+            if (icon) icon.classList.remove('rotate-180');
+          });
+          expandAllBtn.textContent = 'Expand All >>';
+        } else {
+          // Expand all
+          accordions.forEach(acc => {
+            const content = acc.querySelector('[data-ruby-ui--accordion-target="content"]');
+            const icon = acc.querySelector('[data-ruby-ui--accordion-target="icon"]');
+            content.style.height = 'auto';
+            acc.classList.add('open');
+            if (icon) icon.classList.add('rotate-180');
+          });
+          expandAllBtn.textContent = 'Collapse All';
+        }
+      });
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Helper to get value and fallback to empty string
+    function val(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+
+    function updateSummary() {
+      // City, State
+      var summaryCityState = document.getElementById('summary-city-state');
+      if (summaryCityState) {
+        var city = val('booking_where_city');
+        var state = val('booking_where_state');
+        if (city || state) {
+          summaryCityState.textContent = city + (city && state ? ', ' : '') + state;
+        } else {
+          summaryCityState.textContent = 'City, State';
+        }
+      }
+
+      // Frequency
+      var freq = document.getElementById('booking_frequency_of_service');
+      var summaryFrequency = document.getElementById('summary-frequency');
+      if (summaryFrequency && freq) {
+        if (freq.value) {
+          summaryFrequency.textContent = freq.options[freq.selectedIndex].text;
+        } else {
+          summaryFrequency.textContent = 'Frequency';
+        }
+      }
+
+      // Type of Service
+      var type = document.getElementById('booking_type_of_service');
+      var summaryType = document.getElementById('summary-type');
+      if (summaryType) {
+        if (type && type.value) {
+          summaryType.textContent = type.options[type.selectedIndex].text;
+        } else {
+          summaryType.textContent = 'Type of Service';
+        }
+      }
+
+      // Total Sq Ft
+      var sqft = document.getElementById('booking_total_sq_ft');
+      var summarySqft = document.getElementById('summary-sqft');
+      if (summarySqft) {
+        if (sqft && sqft.value) {
+          summarySqft.textContent = sqft.options[sqft.selectedIndex].text;
+        } else {
+          summarySqft.textContent = 'Sq Ft';
+        }
+      }
+
+      var beds = document.getElementById('booking_total_bedrooms');
+      var summaryBeds = document.getElementById('summary-bedrooms');
+      if (summaryBeds) {
+        if (beds && beds.value) {
+          summaryBeds.textContent = beds.options[beds.selectedIndex].text;
+        } else {
+          summaryBeds.textContent = 'Bedrooms';
+        }
+      }
+      var baths = document.getElementById('booking_total_bathrooms');
+      var summaryBaths = document.getElementById('summary-bathrooms');
+      if (summaryBaths) {
+        if (baths && baths.value) {
+          summaryBaths.textContent = baths.options[baths.selectedIndex].text;
+        } else {
+          summaryBaths.textContent = 'Bathrooms';
+        }
+      }
+      var date = document.getElementById('booking_scheduled_date');
+      var summaryDate = document.getElementById('summary-date');
+      if (summaryDate) {
+        if (date && date.value) {
+          summaryDate.textContent = date.value;
+        } else {
+          summaryDate.textContent = 'Date';
+        }
+      }
+
+      var summaryTeamCleaner = document.getElementById('summary-team-cleaner');
+      if (summaryTeamCleaner) {
+        var checked = document.querySelector('input[name="booking[assignment_type]"]:checked');
+        var cleaner = document.getElementById('booking_cleaner_id');
+        var team = document.getElementById('booking_team_id');
+        if (checked && checked.value === 'team') {
+          summaryTeamCleaner.textContent = team && team.value ? team.options[team.selectedIndex].text : 'Cleaner/Team';
+        } else if (checked && checked.value === 'individual') {
+          summaryTeamCleaner.textContent = cleaner && cleaner.value ? cleaner.options[cleaner.selectedIndex].text : 'Cleaner/Team';
+        } else {
+          summaryTeamCleaner.textContent = 'Cleaner/Team';
+        }
+      }
+    }
+
+    // Initial update
+    updateSummary();
+
+    // Add event listeners for form changes
+    [
+      ['booking_where_city', 'input'],
+      ['booking_where_state', 'change'],
+      ['booking_frequency_of_service', 'change'],
+      ['booking_type_of_service', 'change'],
+      ['booking_total_sq_ft', 'change'],
+      ['booking_total_bedrooms', 'change'],
+      ['booking_total_bathrooms', 'change'],
+      ['booking_scheduled_date', 'change'],
+      ['booking_cleaner_id', 'change'],
+      ['booking_team_id', 'change']
+    ].forEach(function(pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.addEventListener(pair[1], updateSummary);
+    });
+
+    // Radio buttons for assignment type
+    document.querySelectorAll('input[name="booking[assignment_type]"]').forEach(function(radio) {
+      radio.addEventListener('change', updateSummary);
+    });
+
+    // Add event listeners for assignment type, cleaner, and team
+    document.querySelectorAll('input[name="booking[assignment_type]"]').forEach(function(radio) {
+      radio.addEventListener('change', updateSummary);
+    });
+    var cleanerSelect = document.getElementById('booking_cleaner_id');
+    if (cleanerSelect) cleanerSelect.addEventListener('change', updateSummary);
+    var teamSelect = document.getElementById('booking_team_id');
+    if (teamSelect) teamSelect.addEventListener('change', updateSummary);
+  });
+
+      // Select All functionality for checklist
+    document.addEventListener('DOMContentLoaded', function() {
+      var selectAll = document.getElementById('select_all');
+      if (selectAll) {
+        selectAll.addEventListener('change', function() {
+          var checklistCheckboxes = document.querySelectorAll('.checklist-checkbox');
+          checklistCheckboxes.forEach(function(box) {
+            box.checked = selectAll.checked;
+          });
+          updateChecklistItems();
+        });
+      }
+
+      // Checklist checkbox functionality
+      document.querySelectorAll('.checklist-checkbox').forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+          updateChecklistItems();
+        });
+      });
+
+      function updateChecklistItems() {
+        var checkedItems = [];
+        document.querySelectorAll('.checklist-checkbox:checked').forEach(function(checkbox) {
+          checkedItems.push(checkbox.getAttribute('data-checklist-item'));
+        });
+        document.getElementById('booking_checklist_items').value = checkedItems.join(',');
+        updateSummary();
+      }
+
+      // Time slot button functionality
+      document.querySelectorAll('[data-time-slot]').forEach(function(button) {
+        button.addEventListener('click', function() {
+          var timeSlot = this.getAttribute('data-time-slot');
+          var timeMatch = timeSlot.match(/(\d+):(\d+)\s*(AM|PM)/i);
+          
+          if (timeMatch) {
+            var hour = parseInt(timeMatch[1]);
+            var minute = parseInt(timeMatch[2]);
+            var period = timeMatch[3].toUpperCase();
+            
+            // Convert to 24-hour format for the hour field
+            if (period === 'PM' && hour !== 12) {
+              hour += 12;
+            } else if (period === 'AM' && hour === 12) {
+              hour = 0;
+            }
+            
+            // Update hour field
+            var hourSelect = document.getElementById('booking_scheduled_hour');
+            if (hourSelect) {
+              hourSelect.value = hour;
+            }
+            
+            // Update minute field
+            var minuteSelect = document.getElementById('booking_scheduled_minute');
+            if (minuteSelect) {
+              minuteSelect.value = minute;
+            }
+            
+            // Update period field
+            var periodSelect = document.getElementById('booking_scheduled_period');
+            if (periodSelect) {
+              periodSelect.value = period;
+            }
+            
+            // Update summary
+            updateSummary();
+          }
+        });
+      });
+    });
+</script>

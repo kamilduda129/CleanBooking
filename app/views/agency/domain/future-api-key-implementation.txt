@@ -1,0 +1,103 @@
+ <div id="third-party-api-keys-content" class="mt-10"> 
+      <!-- API Keys Section -->
+      <div class="bg-white border border-gray-200 rounded-t-lg shadow-sm">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <div class="flex items-center justify-center w-8 h-8 mr-2 text-blue-600 bg-blue-100 rounded-full">
+                <i data-lucide="key" class="w-5 h-5 text-blue-600 shrink-0"></i>
+                <%# <%= lucide_icon("key")  %>
+              </div>
+              <h2 class="text-lg font-medium text-gray-900">Third-Party API Keys</h2>
+            </div>
+            <button type="button" id="generate-key-btn" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+              <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+              Add New Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Generate New Key Form (Hidden by default) -->
+        <div id="generate-third-party-key-form" class="hidden p-6 border-t border-gray-200 bg-blue-50">
+          <div class="w-full">
+            <div class="space-y-6">
+              <!-- Key Name -->
+              <div>
+                <label for="key-name" class="block mb-2 text-sm font-medium text-gray-700">Key Name</label>
+                <input type="text" id="key-name" name="key_name" placeholder="e.g. Production API Key" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              </div>
+
+              <!-- Value Type -->
+              <div>
+                <label for="key-value" class="block mb-2 text-sm font-medium text-gray-700">Key Value</label>
+                <input type="text" id="key-value" name="key_value" placeholder="e.g. sk_test_4eC39HqLyjWDarjtT1zdp7dc" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              </div>
+
+          
+              <!-- Action Buttons -->
+              <div class="flex justify-end pt-4 space-x-3">
+                <button type="button" id="cancel-generate-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  Cancel
+                </button>
+                <button type="button" id="generate-key-submit-btn" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  Generate Key
+                </button>
+              </div>
+              
+              <!-- Hidden form for submission -->
+              <%= form_with url: agency_domain_generate_api_key_path, method: :post, id: "generate-key-form-submit", class: "hidden" do |f| %>
+                <%= hidden_field_tag :api_key_name, nil, id: "hidden-key-name" %>
+                <%= hidden_field_tag :api_key_type, nil, id: "hidden-key-type" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <% if @api_keys.any? %>
+            <% @api_keys.each do |api_key| %>
+              <div class="p-4 border border-gray-200 rounded-lg">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center">
+                    <h3 class="text-sm font-medium text-gray-900"><%= api_key.display_name %></h3>
+                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= api_key.status_badge_class %>">
+                      <%= api_key.status_text %>
+                    </span>
+                  </div>
+                  <%= button_to agency_domain_delete_api_key_path(api_key), 
+                      method: :delete, 
+                      class: "text-gray-500 hover:text-red-600",
+                      data: { confirm: "Are you sure you want to revoke this API key? This action cannot be undone." } do %>
+                    <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+                  <% end %>
+                </div>
+                <div class="relative mb-2">
+                  <div class="flex items-center border border-gray-300 rounded bg-gray-50">
+                    <input type="<%= api_key.revoked? ? 'text' : 'password' %>" value="<%= api_key.revoked? ? 'Key has been revoked' : api_key.full_key %>" readonly class="flex-1 px-3 py-2 font-mono text-sm text-gray-900 bg-transparent border-0 focus:outline-none focus:ring-0" id="api-key-<%= api_key.id %>">
+                    <div class="flex items-center px-3 space-x-2">
+                      <button type="button" class="p-1 text-gray-400 hover:text-gray-600 toggle-visibility" data-target="api-key-<%= api_key.id %>">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                      </button>
+                      <button type="button" class="p-1 text-gray-400 hover:text-gray-600 copy-key" data-target="api-key-<%= api_key.id %>">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-xs text-gray-500">
+                  Created: <%= api_key.created_at.strftime("%b %d, %Y, %I:%M %p") %>
+                  <% if api_key.last_used_at %>
+                    • Last used: <%= api_key.last_used_at.strftime("%b %d, %Y, %I:%M %p") %>
+                  <% end %>
+                </p>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="py-8 text-center">
+              <i data-lucide="key" class="w-12 h-12 mx-auto mb-4 text-gray-400"></i>
+              <h3 class="mb-2 text-lg font-medium text-gray-900">No API Keys</h3>
+              <p class="text-gray-500">You haven't generated any API keys yet. Click "Generate New Key" to get started.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>

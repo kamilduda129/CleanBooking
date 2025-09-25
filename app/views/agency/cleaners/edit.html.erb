@@ -1,0 +1,337 @@
+<div class="bg-white border-b border-gray-200 py-4 px-6 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+  <button onclick="window.history.back()" class="text-gray-500 hover:text-gray-700 flex items-center text-sm font-medium">
+    <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+    Back to Cleaners
+  </button>
+  <div class="flex space-x-3">
+    <%= link_to "Cancel", agency_cleaners_path, class: "px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50" %>
+    <button type="submit" form="cleaner-form" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Update Cleaner</button>
+  </div>
+</div>
+
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <!-- Breadcrumb -->
+  <nav class="mb-6">
+    <ol class="flex items-center space-x-2 text-sm text-gray-500">
+      <li><%= link_to "Dashboard", agency_path, class: "hover:text-gray-700" %></li>
+      <li><span class="mx-2">/</span></li>
+      <li><%= link_to "Cleaners", agency_cleaners_path, class: "hover:text-gray-700" %></li>
+      <li><span class="mx-2">/</span></li>
+      <li class="text-gray-900">Edit Cleaner</li>
+    </ol>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Edit Cleaner</h1>
+    <p class="text-gray-500">Update cleaner information and settings.</p>
+  </div>
+
+  <%= form_with model: @cleaner, url: agency_cleaner_path(@cleaner), method: :patch, local: true, class: "space-y-8", id: "cleaner-form" do |f| %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column - Main Form -->
+      <div class="lg:col-span-2 space-y-8">
+        
+        <!-- Basic Information -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6">
+            <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full mr-3">
+              <i data-lucide="user" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Basic Information</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <%= f.label :first_name, "First Name *", class: "block text-sm font-medium mb-2" %>
+              <%= f.text_field :first_name, class: "w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :last_name, "Last Name *", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_field :last_name, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :email, "Email *", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.email_field :email, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :phone, "Phone *", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.telephone_field :phone, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div class="md:col-span-2">
+              <%= f.label :address, "Address", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_field :address, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :city, "City", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_field :city, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :state, "State", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.select :state, options_for_select([
+                ['Select', ''],
+                ['Alabama', 'AL'], ['Alaska', 'AK'], ['Arizona', 'AZ'], ['Arkansas', 'AR'],
+                ['California', 'CA'], ['Colorado', 'CO'], ['Connecticut', 'CT'], ['Delaware', 'DE'],
+                ['Florida', 'FL'], ['Georgia', 'GA'], ['Hawaii', 'HI'], ['Idaho', 'ID'],
+                ['Illinois', 'IL'], ['Indiana', 'IN'], ['Iowa', 'IA'], ['Kansas', 'KS'],
+                ['Kentucky', 'KY'], ['Louisiana', 'LA'], ['Maine', 'ME'], ['Maryland', 'MD'],
+                ['Massachusetts', 'MA'], ['Michigan', 'MI'], ['Minnesota', 'MN'], ['Mississippi', 'MS'],
+                ['Missouri', 'MO'], ['Montana', 'MT'], ['Nebraska', 'NE'], ['Nevada', 'NV'],
+                ['New Hampshire', 'NH'], ['New Jersey', 'NJ'], ['New Mexico', 'NM'], ['New York', 'NY'],
+                ['North Carolina', 'NC'], ['North Dakota', 'ND'], ['Ohio', 'OH'], ['Oklahoma', 'OK'],
+                ['Oregon', 'OR'], ['Pennsylvania', 'PA'], ['Rhode Island', 'RI'], ['South Carolina', 'SC'],
+                ['South Dakota', 'SD'], ['Tennessee', 'TN'], ['Texas', 'TX'], ['Utah', 'UT'],
+                ['Vermont', 'VT'], ['Virginia', 'VA'], ['Washington', 'WA'], ['West Virginia', 'WV'],
+                ['Wisconsin', 'WI'], ['Wyoming', 'WY']
+              ], @cleaner.state), {}, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :zip_code, "Zip", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_field :zip_code, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div class="md:col-span-2">
+              <%= f.label :bio, "Bio", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_area :bio, placeholder: "Brief description of the cleaner's experience and background", rows: 4, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-y" %>
+            </div>
+            
+            <div>
+              <%= f.label :hourly_rate, "Hourly Rate ($)", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.number_field :hourly_rate, step: 0.01, min: 0, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+            
+            <div>
+              <%= f.label :status, "Status", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.select :status, options_for_select([
+                ['Active', 'active'],
+                ['Inactive', 'inactive']
+              ], @cleaner.status), {}, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social Links -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6">
+            <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full mr-3">
+              <i data-lucide="link" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Social Links</h2>
+          </div>
+          
+          <div data-controller="nested-form" data-nested-form-wrapper-selector-value=".nested-form-wrapper">
+            <template data-nested-form-target="template">
+              <div class="nested-form-wrapper flex items-center space-x-4 mb-4" data-new-record="true">
+                <div class="flex-1">
+                  <label class="block text-sm font-medium text-gray-900 mb-1">Platform</label>
+                  <input type="text" name="cleaner[social_links_attributes][{{index}}][platform]" placeholder="e.g. Facebook, LinkedIn, Instagram" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex-1">
+                  <label class="block text-sm font-medium text-gray-900 mb-1">URL</label>
+                  <input type="url" name="cleaner[social_links_attributes][{{index}}][url]" placeholder="https://" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex items-center">
+                  <button type="button" data-action="nested-form#remove" class="text-red-500 hover:text-red-700 mt-6">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </template>
+            
+            <!-- Existing social links -->
+            <% if @cleaner.social_links_hash.present? %>
+              <% @cleaner.social_links_hash.each_with_index do |(platform, url), index| %>
+                <div class="nested-form-wrapper flex items-center space-x-4 mb-4">
+                  <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-900 mb-1">Platform</label>
+                    <input type="text" name="cleaner[social_links_attributes][<%= index %>][platform]" value="<%= platform %>" placeholder="e.g. Facebook, LinkedIn, Instagram" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  </div>
+                  <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-900 mb-1">URL</label>
+                    <input type="url" name="cleaner[social_links_attributes][<%= index %>][url]" value="<%= url %>" placeholder="https://" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  </div>
+                  <div class="flex items-center">
+                    <button type="button" data-action="nested-form#remove" class="text-red-500 hover:text-red-700 mt-6">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <!-- Default social link entry -->
+              <div class="nested-form-wrapper flex items-center space-x-4 mb-4">
+                <div class="flex-1">
+                  <label class="block text-sm font-medium text-gray-900 mb-1">Platform</label>
+                  <input type="text" name="cleaner[social_links_attributes][0][platform]" placeholder="e.g. Facebook, LinkedIn, Instagram" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex-1">
+                  <label class="block text-sm font-medium text-gray-900 mb-1">URL</label>
+                  <input type="url" name="cleaner[social_links_attributes][0][url]" placeholder="https://" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex items-center">
+                  <button type="button" data-action="nested-form#remove" class="text-red-500 hover:text-red-700 mt-6">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            <% end %>
+            
+            <div data-nested-form-target="add_item">
+              <button type="button" data-action="nested-form#add" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1" data-nested-form-target="add_item">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Another Social Link
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6">
+            <div class="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full mr-3">
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Availability</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <% ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].each_with_index do |day, index| %>
+              <% availability = @cleaner.availability_hash[day] %>
+              <div class="flex items-center py-2 border-b border-gray-100 last:border-b-0">
+                <div class="flex items-center w-24">
+                  <%= check_box_tag "cleaner[availability_attributes][#{index}][day]", day, availability.present?, class: "w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" %>
+                  <label class="ml-2 text-sm font-medium text-gray-900"><%= day %></label>
+                </div>
+                <div class="flex items-center space-x-2 ml-8">
+                  <%= select_tag "cleaner[availability_attributes][#{index}][start_time]", 
+                      options_for_select([
+                        ['09:00', '09:00'], ['10:00', '10:00'], ['11:00', '11:00'], ['12:00', '12:00'],
+                        ['13:00', '13:00'], ['14:00', '14:00'], ['15:00', '15:00'], ['16:00', '16:00'],
+                        ['17:00', '17:00'], ['18:00', '18:00'], ['19:00', '19:00'], ['20:00', '20:00']
+                      ], availability&.dig('start_time') || '09:00'), 
+                      class: "px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" %>
+                  <span class="text-gray-500 text-sm">to</span>
+                  <%= select_tag "cleaner[availability_attributes][#{index}][end_time]", 
+                      options_for_select([
+                        ['09:00', '09:00'], ['10:00', '10:00'], ['11:00', '11:00'], ['12:00', '12:00'],
+                        ['13:00', '13:00'], ['14:00', '14:00'], ['15:00', '15:00'], ['16:00', '16:00'],
+                        ['17:00', '17:00'], ['18:00', '18:00'], ['19:00', '19:00'], ['20:00', '20:00']
+                      ], availability&.dig('end_time') || '17:00'), 
+                      class: "px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Sidebar -->
+      <div class="space-y-8">
+        <!-- Profile Photo -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6" data-controller="file-upload">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Profile Photo</h2>
+          
+          <div class="text-center">
+            <div class="relative w-32 h-32 mx-auto mb-4">
+              <!-- Placeholder -->
+              <div class="w-32 h-32 bg-gray-200 rounded-full flex items-center justify-center <%= 'hidden' if @cleaner.avatar_url.present? %>" data-file-upload-target="placeholder">
+                <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+              </div>
+              
+              <!-- Preview -->
+              <% if @cleaner.avatar_url.present? %>
+                <img src="<%= @cleaner.avatar_url %>" class="w-32 h-32 rounded-full object-cover" data-file-upload-target="preview" alt="Profile photo">
+              <% else %>
+                <img class="w-32 h-32 rounded-full object-cover hidden" data-file-upload-target="preview" alt="Profile photo preview">
+              <% end %>
+              
+              <!-- Remove button (shown when image is uploaded) -->
+              <button type="button" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs <%= 'hidden' unless @cleaner.avatar_url.present? %>" data-action="click->file-upload#removeFile" data-file-upload-target="removeButton">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Hidden file input -->
+            <%= f.file_field :avatar, 
+                accept: "image/jpeg,image/jpg,image/png", 
+                class: "hidden", 
+                data: { 
+                  file_upload_target: "input",
+                  action: "change->file-upload#handleFileSelect"
+                } %>
+            
+            <!-- Hidden field for avatar removal -->
+            <%= hidden_field_tag :remove_avatar, false, id: "remove_avatar" %>
+            
+            <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 mx-auto" data-action="click->file-upload#selectFile">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              </svg>
+              Upload Photo
+            </button>
+            
+            <p class="text-xs text-gray-500 mt-2">Maximum file size: 5MB. Supported formats: JPG, PNG.</p>
+          </div>
+        </div>
+
+        <!-- Skills & Specialties -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6" data-controller="skills" data-skills-target="container">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Skills & Specialties</h2>
+          
+          <div>
+            <% predefined_skills = ['Deep Cleaning', 'Window Cleaning', 'Carpet Cleaning', 'Move In/Out Cleaning', 'Office Cleaning'] %>
+            <% all_skills = @cleaner.skills_array %>
+            
+            <!-- Predefined skills -->
+            <% predefined_skills.each do |skill| %>
+              <% is_selected = all_skills.include?(skill) %>
+              <label class="relative cursor-pointer block mb-2 last:mb-0" data-action="click->skills#toggle">
+                <%= check_box_tag "cleaner[skills][]", skill, is_selected, class: "sr-only", data: { skills_target: "checkbox" } %>
+                <div class="skill-item border <%= is_selected ? 'border-green-300 bg-green-50' : 'border-gray-200 bg-white' %> rounded-lg px-4 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors duration-200 flex items-center justify-between">
+                  <span><%= skill %></span>
+                  <i data-lucide="check" class="w-5 h-5 text-green-600 <%= 'hidden' unless is_selected %>"></i>
+                </div>
+              </label>
+            <% end %>
+            
+            <!-- Custom skills -->
+            <% custom_skills = all_skills - predefined_skills %>
+            <% custom_skills.each do |skill| %>
+              <label class="relative cursor-pointer block mb-2 last:mb-0" data-action="click->skills#toggle">
+                <%= check_box_tag "cleaner[skills][]", skill, true, class: "sr-only", data: { skills_target: "checkbox" } %>
+                <div class="skill-item border border-green-300 bg-green-50 rounded-lg px-4 py-3 text-sm font-medium text-gray-900 hover:bg-gray-50 transition-colors duration-200 flex items-center justify-between">
+                  <span><%= skill %></span>
+                  <i data-lucide="check" class="w-5 h-5 text-green-600"></i>
+                </div>
+              </label>
+            <% end %>
+          </div>
+          
+          <button type="button" class="text-blue-600 hover:text-blue-800 text-sm font-medium mt-4 flex items-center gap-1" data-action="click->skills#addCustomSkill">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            + Add Custom Skill
+          </button>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div> 

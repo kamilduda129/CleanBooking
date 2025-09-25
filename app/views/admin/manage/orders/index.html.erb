@@ -1,0 +1,67 @@
+<div class="bg-white rounded-lg shadow p-6">
+  <h2 class="text-lg font-semibold text-blue-600 mb-4">Recent Orders</h2>
+  <%= render RubyUI::Table.new(class_name: "min-w-full") do %>
+    <%= render RubyUI::TableHeader.new(class_name: "bg-gray-50") do %>
+      <tr class="bg-gray-50">
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Order Id</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Customer</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Name</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Purchase Date</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Expiry Date</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Price</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Method</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Status</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Expiry</th>
+        <th class="px-6 py-3 text-center text-sm font-semibold text-gray-500">Action</th>
+      </tr>
+    <% end %>
+    <%= render RubyUI::TableBody.new do %>
+      <% @orders.each do |order| %>
+        <tr class="<%= cycle('bg-white', 'bg-gray-50') %>">
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:id] %></td>
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:customer] %></td>
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:name] %></td>
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:purchase_date] %></td>
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:expiry_date] %></td>
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:price] %></td>
+          <td class="px-6 py-4 text-center text-gray-500"><%= order[:method] %></td>
+          <td class="px-6 py-4 text-center">
+            <%= render RubyUI::Button.new(
+              variant: :success,
+              size: :sm,
+              class: "bg-green-500 hover:bg-green-600 text-white rounded-full px-4 py-1.5 text-xs font-medium cursor-default"
+            ) { order[:status] } %>
+          </td>
+          <td class="px-6 py-4 text-center">
+            <%= render RubyUI::Button.new(
+              variant: :success,
+              size: :sm,
+              class: "bg-green-500 hover:bg-green-600 text-white rounded-full px-4 py-1.5 text-xs font-medium cursor-default"
+            ) { order[:expiry] } %>
+          </td>
+          <td class="px-6 py-4 text-center">
+            <%= render RubyUI::Select.new(class: "w-28 bg-blue-500 rounded-lg") do %>
+              <%= render RubyUI::SelectTrigger.new do %>
+                <%= render RubyUI::SelectValue.new(placeholder: "Action", class: "text-white") %>
+              <% end %>
+              <%= render RubyUI::SelectContent.new do %>
+                <%= render RubyUI::SelectItem.new(value: "view") do %>
+                  <i class="lucide lucide-eye mr-2 text-gray-500"></i>
+                  View
+                <% end %>
+                <%= render RubyUI::SelectItem.new(value: "edit") do %>
+                  <i class="lucide lucide-edit-2 mr-2 text-gray-500"></i>
+                  Edit
+                <% end %>
+                <%= render RubyUI::SelectItem.new(value: "delete") do %>
+                  <i class="lucide lucide-trash-2 mr-2 text-gray-500"></i>
+                  Delete
+                <% end %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

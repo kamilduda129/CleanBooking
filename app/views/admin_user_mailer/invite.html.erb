@@ -1,0 +1,21 @@
+<h2>Hello <%= @user.name %>,</h2>
+
+<p>You have been invited to join the CleanBooking Admin dashboard.</p>
+
+<p>Your account has been created with the following details:</p>
+<ul>
+  <li><strong>Email:</strong> <%= @user.email %></li>
+  <li><strong>Name:</strong> <%= @user.name %></li>
+</ul>
+
+<p>To access the admin dashboard, please visit:</p>
+
+<p style="margin: 2em 0;">
+  <a href="<%= @admin_login_url %>" style="background: #2563eb; color: #fff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;">Access Admin Dashboard</a>
+</p>
+
+<p><strong>Important:</strong> Since this is a new account, you'll need to contact the system administrator to set up your initial password.</p>
+
+<p>If you did not expect this invitation, you can ignore this email.</p>
+
+<p>Best regards,<br>CleanBooking Team</p> 

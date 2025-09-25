@@ -1,0 +1,33 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+
+development:
+  <<: *default
+  database: cleanbooking_development
+  username: postgres
+  password: supersecret
+  host: 127.0.0.1
+  port: 5432
+
+test:
+  <<: *default
+  database: cleanbooking_test
+
+production:
+  primary:
+    <<: *default
+    url: <%= ENV.fetch("DATABASE_URL") %>
+
+  cable:
+    <<: *default
+    url: <%= ENV.fetch("DATABASE_URL") %>
+
+  queue:
+    <<: *default
+    url: <%= ENV.fetch("DATABASE_URL") %>
+
+  cache:
+    <<: *default
+    url: <%= ENV.fetch("DATABASE_URL") %>

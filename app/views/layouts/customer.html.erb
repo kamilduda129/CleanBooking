@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Clean Booking Customer</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <nav>
+        <%# Dashboard %>
+        <a href="/customer/dashboard/home">Dashboard</a>
+
+        <%# Booking %>
+        <a href="/customer/booking">All Bookings</a>
+        <a href="/customer/booking/reoccuring">Reoccuring Bookings</a>
+
+        <%# Promotions %>
+        <a href="/customer/promotions/giftcards">Giftcards</a>
+        <a href="/customer/promotionss/referrals">Referrals</a>
+
+        <%# Profile %>
+        <a href="/customer/user/profile">My Profile</a>
+        <a href="/customer/user/transaction-history">Transaction History</a>
+        <a href="/customer/user/change-password">Change Password</a>
+        <a href="/customer/user/update-card">Update Card Information</a>
+        
+        <%# Send Review %>
+        <a href="/customer/send-review">Send A Review</a>
+    </nav>
+    <main class="">
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+<header
+  class="z-20 flex items-center justify-between w-full h-16 px-4 bg-white border-b border-gray-200 "
+>
+  <div class="flex items-center ">
+ <button
+    @click="sidebarOpen = !sidebarOpen"
+    class="p-2 rounded-md lg:hidden focus:outline-none focus:ring"
+    aria-label="Toggle sidebar"
+  >
+    <i data-lucide="menu" class="w-6 h-6 text-gray-700"></i>
+  </button>
+    <div class="flex flex-row items-center space-x-3">
+      <div class="flex items-center text-neutral-500">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="font-medium ml-2">Super Admin</span>
+      </div>
+      <%= render RubyUI::Separator.new(orientation: :vertical, class: 'h-6 bg-neutral-600') %>
+      <div class="flex items-center space-x-1">
+        <span class="font-medium text-neutral-800"><%= @agency&.name || 'Unknown Agency' %></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center space-x-3">
+    <div class="relative">
+      <i data-lucide="message-square" class="w-6 h-6 text-gray-500"></i>
+      <span class="absolute top-0 right-0 block w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
+    </div>
+    <span class="inline-flex items-center justify-center w-8 h-8 font-bold text-blue-700 bg-blue-100 rounded-full">
+      <i data-lucide="user" class="w-5 h-5"></i>
+    </span>
+    <div class="flex flex-col text-right">
+      <div class="flex items-center space-x-1">
+        <span class="text-sm font-medium text-gray-900"><%= @agency&.name || 'Unknown Agency' %></span>
+        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+      </div>
+      <span class="text-xs text-gray-400">Agency Admin</span>
+    </div>
+  </div>
+</header> 

@@ -1,0 +1,396 @@
+<div class="bg-white border-b border-gray-200 py-4 px-6 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+  <button onclick="window.history.back()" class="text-gray-500 hover:text-gray-700 flex items-center text-sm font-medium">
+    <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+    Back to Discounts
+  </button>
+  <div class="flex space-x-3">
+    <%= link_to "Cancel", agency_discounts_path, class: "px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50" %>
+    <button type="submit" form="discount-form" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Update Discount</button>
+  </div>
+</div>
+
+<div class="p-8 mx-auto max-w-screen-2xl">
+  <!-- Breadcrumb -->
+  <nav class="mb-6">
+    <ol class="flex items-center space-x-2 text-sm text-gray-500">
+      <li><%= link_to "Dashboard", "/agency", class: "hover:text-gray-700" %></li>
+      <li><span class="mx-2">/</span></li>
+      <li><%= link_to "Discounts", agency_discounts_path, class: "hover:text-gray-700" %></li>
+      <li><span class="mx-2">/</span></li>
+      <li class="text-gray-900">Edit Discount</li>
+    </ol>
+  </nav>
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Edit Discount</h1>
+    <p class="text-gray-500">Update your promotional code settings</p>
+  </div>
+
+  <%= form_with model: @discount, url: agency_discount_path(@discount), method: :patch, local: true, class: "space-y-8", id: "discount-form" do |f| %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column - Main Form -->
+      <div class="lg:col-span-2 space-y-8">
+        
+        <!-- Discount Information -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6 border-b border-gray-100 pb-4">
+            <div class="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full mr-3">
+              <i data-lucide="tag" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Discount Information</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <%= f.label :code, "Discount Code *", class: "block text-sm font-medium mb-2" %>
+              <%= f.text_field :code, placeholder: "e.g. SUMMER25", class: "w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+              <p class="mt-1 text-sm text-gray-500">Customers will enter this code at checkout. Use uppercase letters and numbers.</p>
+            </div>
+            
+            <div class="md:col-span-2">
+              <%= f.label :description, "Description", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_field :description, placeholder: "e.g. Summer sale promotion", class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+              <p class="mt-1 text-sm text-gray-500">Internal description for your reference (not shown to customers).</p>
+            </div>
+            
+            <div>
+               <%= f.label :discount_type, "Discount Type *", class: "block text-sm font-medium text-gray-700 mb-3" %>
+               <div class="flex items-center gap-4">
+                 <div class="flex items-center">
+                   <%= f.radio_button :discount_type, 'percentage', class: "w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" %>
+                   <%= f.label :discount_type_percentage, "Percentage (%)", class: "ml-3 block text-sm font-medium text-gray-700" %>
+                 </div>
+                 <div class="flex items-center">
+                   <%= f.radio_button :discount_type, 'fixed', class: "w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" %>
+                   <%= f.label :discount_type_fixed, "Fixed Amount ($)", class: "ml-3 block text-sm font-medium text-gray-700" %>
+                 </div>
+               </div>
+            </div>
+             
+             <div>
+               <%= f.label :discount_value, "Discount Value *", class: "block text-sm font-medium text-gray-700 mb-2" %>
+               <div class="relative">
+                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                   <span class="text-gray-500 sm:text-sm" id="discount-symbol"><%= @discount.percentage? ? '%' : '$' %></span>
+                 </div>
+                 <%= f.number_field :discount_value, step: 0.01, min: 0, class: "w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+               </div>
+             </div>
+             
+             <div class="md:col-span-2">
+               <%= f.label :minimum_purchase_amount, "Minimum Purchase Amount", class: "block text-sm font-medium text-gray-700 mb-2" %>
+               <div class="relative">
+                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                   <span class="text-gray-500 sm:text-sm">$</span>
+                 </div>
+                 <%= f.number_field :minimum_purchase_amount, step: 0.01, min: 0, class: "w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+               </div>
+               <p class="mt-1 text-sm text-gray-500">Leave empty for no minimum purchase requirement.</p>
+             </div>
+          </div>
+        </div>
+
+        <!-- Usage Limits -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6 border-b border-gray-100 pb-4">
+            <div class="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full mr-3">
+              <i data-lucide="users" class="w-5 h-5 text-purple-600"></i>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Usage Limits</h2>
+          </div>
+          
+          <div class="space-y-6">
+            <div>
+              <%= f.label :total_usage_limit, "Total Usage Limit", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.number_field :total_usage_limit, placeholder: "Unlimited", min: 1, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+              <p class="mt-1 text-sm text-gray-500">Maximum number of times this discount can be used. Leave empty for unlimited.</p>
+            </div>
+            
+            <div>
+              <%= f.label :usage_limit_per_customer, "Usage Limit Per Customer", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.number_field :usage_limit_per_customer, min: 1, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+              <p class="mt-1 text-sm text-gray-500">How many times each customer can use this discount.</p>
+            </div>
+            
+            <div class="md:col-span-2">
+              <div class="flex items-start">
+                <div class="flex items-center h-5">
+                  <%= f.check_box :first_time_customers_only, class: "w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" %>
+                </div>
+                <div class="ml-3 text-sm">
+                  <%= f.label :first_time_customers_only, "First-time customers only", class: "font-medium text-gray-700" %>
+                  <p class="text-gray-500">Limit this discount to customers who have never booked a service before.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Dates -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6">
+            <div class="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full mr-3">
+              <i data-lucide="calendar" class="w-5 h-5 text-green-600"></i>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Active Dates</h2>
+          </div>
+          
+          <div class="space-y-6">
+            <div class="flex items-start">
+              <div class="flex items-center h-5">
+                <input type="checkbox" id="set-time-period" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" <%= 'checked' if @discount.starts_at.present? || @discount.expires_at.present? %>>
+              </div>
+              <div class="ml-3 text-sm">
+                <label for="set-time-period" class="font-medium text-gray-700">Set a time period for this discount</label>
+                <p class="text-gray-500">If unchecked, the discount will be active indefinitely.</p>
+              </div>
+            </div>
+
+            <div id="date-fields" class="<%= 'hidden' unless @discount.starts_at.present? || @discount.expires_at.present? %> space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <%= f.label :starts_at, "Start Date", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= f.date_field :starts_at, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+                </div>
+                <div>
+                  <%= f.label :expires_at, "End Date", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= f.date_field :expires_at, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Sidebar -->
+      <div class="space-y-8">
+        <!-- Eligibility -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6 border-b border-gray-100 pb-4">
+            <h2 class="text-lg font-medium text-gray-900">Eligibility</h2>
+          </div>
+          
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-3">Apply Discount To</label>
+              <div class="space-y-3">
+                <div class="flex items-center">
+                  <%= f.radio_button :apply_to_all_services, true, class: "w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" %>
+                  <label class="ml-3 block text-sm font-medium text-gray-700">All services</label>
+                </div>
+                <div class="flex items-center">
+                  <%= f.radio_button :apply_to_all_services, false, class: "w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" %>
+                  <label class="ml-3 block text-sm font-medium text-gray-700">Specific services</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Specific Services Section -->
+            <div id="specific-services-section" class="<%= 'hidden' if @discount.apply_to_all_services %>">
+              <h3 class="text-sm font-medium text-gray-700 mb-3">Select services:</h3>
+              <div class="max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3 space-y-2">
+                <% @services.each do |service| %>
+                  <div class="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 service-option cursor-pointer border border-gray-100 <%= 'bg-blue-50 border-blue-300' if @discount.applicable_services&.include?(service.id.to_s) %>" data-service-id="<%= service.id %>">
+                    <span class="text-sm text-gray-700"><%= service.name %></span>
+                    <div class="flex items-center">
+                      <svg class="w-4 h-4 text-blue-600 <%= 'hidden' unless @discount.applicable_services&.include?(service.id.to_s) %>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                      </svg>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+              <input type="hidden" name="discount[applicable_services]" id="applicable-services-input" value="<%= @discount.applicable_services&.to_json || '[]' %>">
+            </div>
+
+            <div class="flex items-start">
+              <div class="flex items-center h-5">
+                <%= f.check_box :exclude_sale_services, class: "w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" %>
+              </div>
+              <div class="ml-3 text-sm">
+                <%= f.label :exclude_sale_services, "Exclude services already on sale", class: "font-medium text-gray-700" %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discount Preview -->
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center mb-6 border-b border-gray-100 pb-4">
+            <h2 class="text-lg font-medium text-gray-900">Discount Preview</h2>
+          </div>
+          
+          <div class="bg-gray-50 rounded-lg p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center">
+                <i data-lucide="tag" class="w-4 h-4 text-blue-600 mr-2"></i>
+                <span class="text-sm font-bold text-gray-900">CODE</span>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                Active
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900 mb-3" id="preview-value"><%= @discount.display_value %></div>
+            
+            <!-- Usage Count -->
+            <div class="flex items-center mb-2">
+              <i data-lucide="users" class="w-4 h-4 text-gray-400 mr-2"></i>
+              <span class="text-sm text-gray-500" id="usage-count">
+                <% if @discount.total_usage_limit && @discount.total_usage_limit > 0 %>
+                  <%= @discount.total_usage_limit %> total uses
+                <% else %>
+                  Unlimited uses
+                <% end %>
+              </span>
+            </div>
+            
+            <!-- Expiration Date -->
+            <div class="flex items-center mb-3">
+              <i data-lucide="calendar" class="w-4 h-4 text-gray-400 mr-2"></i>
+              <span class="text-sm text-gray-500" id="expiration-date">
+                <% if @discount.expires_at %>
+                  Expires: <%= @discount.expires_at.strftime("%-m/%-d/%Y") %>
+                <% else %>
+                  No expiration date set
+                <% end %>
+              </span>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex items-start">
+            <svg class="w-5 h-5 text-gray-400 mt-1 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p class="text-sm text-gray-500">This is how your discount will appear to your team. Customers will only see the code and discount value.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const discountTypeRadios = document.querySelectorAll('input[name="discount[discount_type]"]');
+  const discountSymbol = document.getElementById('discount-symbol');
+  const previewValue = document.getElementById('preview-value');
+  const discountValueInput = document.querySelector('input[name="discount[discount_value]"]');
+  const setTimePeriodCheckbox = document.getElementById('set-time-period');
+  const dateFields = document.getElementById('date-fields');
+
+  // Update discount symbol and preview when discount type changes
+  discountTypeRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      if (this.value === 'percentage') {
+        discountSymbol.textContent = '%';
+        updatePreview();
+      } else {
+        discountSymbol.textContent = '$';
+        updatePreview();
+      }
+    });
+  });
+
+  // Update preview when discount value changes
+  discountValueInput.addEventListener('input', updatePreview);
+  
+  // Update preview when other fields change
+  document.querySelector('input[name="discount[total_usage_limit]"]').addEventListener('input', updatePreview);
+  document.querySelector('input[name="discount[expires_at]"]').addEventListener('change', updatePreview);
+
+  function updatePreview() {
+    const value = discountValueInput.value || 0;
+    const type = document.querySelector('input[name="discount[discount_type]"]:checked').value;
+    const totalUsageLimit = document.querySelector('input[name="discount[total_usage_limit]"]').value;
+    const expiresAt = document.querySelector('input[name="discount[expires_at]"]').value;
+    
+    if (type === 'percentage') {
+      previewValue.textContent = `${value}% off`;
+    } else {
+      previewValue.textContent = `$${value} off`;
+    }
+    
+    // Update usage count
+    const usageCountElement = document.getElementById('usage-count');
+    if (totalUsageLimit && totalUsageLimit > 0) {
+      usageCountElement.textContent = `${totalUsageLimit} total uses`;
+    } else {
+      usageCountElement.textContent = 'Unlimited uses';
+    }
+    
+    // Update expiration date
+    const expirationDateElement = document.getElementById('expiration-date');
+    if (expiresAt) {
+      const date = new Date(expiresAt);
+      const formattedDate = date.toLocaleDateString('en-US', { 
+        month: 'numeric', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+      expirationDateElement.textContent = `Expires: ${formattedDate}`;
+    } else {
+      expirationDateElement.textContent = 'No expiration date set';
+    }
+  }
+
+  // Show/hide date fields based on checkbox
+  setTimePeriodCheckbox.addEventListener('change', function() {
+    if (this.checked) {
+      dateFields.classList.remove('hidden');
+    } else {
+      dateFields.classList.add('hidden');
+    }
+  });
+
+  // Handle specific services selection
+  const applyToAllServicesRadios = document.querySelectorAll('input[name="discount[apply_to_all_services]"]');
+  const specificServicesSection = document.getElementById('specific-services-section');
+  const serviceOptions = document.querySelectorAll('.service-option');
+  const applicableServicesInput = document.getElementById('applicable-services-input');
+  let selectedServices = JSON.parse(applicableServicesInput.value || '[]');
+
+  applyToAllServicesRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      if (this.value === 'false') {
+        specificServicesSection.classList.remove('hidden');
+      } else {
+        specificServicesSection.classList.add('hidden');
+        selectedServices = [];
+        updateApplicableServicesInput();
+      }
+    });
+  });
+
+  // Handle service option clicks
+  serviceOptions.forEach(option => {
+    option.addEventListener('click', function() {
+      const serviceId = this.dataset.serviceId;
+      const checkIcon = this.querySelector('svg');
+      
+      if (selectedServices.includes(serviceId)) {
+        // Remove from selection
+        selectedServices = selectedServices.filter(id => id !== serviceId);
+        this.classList.remove('bg-blue-50', 'border-blue-300');
+        this.classList.add('border-gray-100');
+        checkIcon.classList.add('hidden');
+      } else {
+        // Add to selection
+        selectedServices.push(serviceId);
+        this.classList.add('bg-blue-50', 'border-blue-300');
+        this.classList.remove('border-gray-100');
+        checkIcon.classList.remove('hidden');
+      }
+      
+      updateApplicableServicesInput();
+    });
+  });
+
+  function updateApplicableServicesInput() {
+    applicableServicesInput.value = JSON.stringify(selectedServices);
+  }
+
+  // Initialize preview
+  updatePreview();
+});
+</script> 

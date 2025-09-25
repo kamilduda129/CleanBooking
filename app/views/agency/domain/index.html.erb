@@ -1,0 +1,874 @@
+<div class="p-6 mx-auto max-w-7xl">
+  <nav class="mb-2 text-sm text-gray-500">
+  <a href="/agency/dashboard" class="hover:underline">Dashboard</a>
+  <span class="mx-1">/</span>
+  <span class="font-medium text-gray-700">Domain</span>
+  </nav>
+  <h1 class="mb-1 text-2xl font-bold">Domain Settings</h1>
+  <p class="mb-6 text-gray-500">Manage your agency's API keys and pricing parameters.</p>
+
+  <div class="mx-auto max-w-7xl">
+    <!-- Informational Box -->
+    <div class="mb-8 overflow-hidden bg-white border border-gray-100 shadow-sm rounded-xl">
+      <div class="p-6">
+        <div class="flex items-start">
+          <i data-lucide="info" class="flex-shrink-0 w-5 h-5 mr-2 text-blue-600"></i>
+          <div class="text-sm text-gray-600">
+            <p class="mb-2">
+              <strong>Pricing Parameters:</strong> These parameters are used to calculate pricing for your services. You can add up to 100 parameters.
+            </p>
+            <p class="mb-2">
+              <strong>Dirt Codes:</strong> Represent the level of dirtiness affecting pricing and hours required. For example, DC 1-4 might require 4-5 hours of cleaning at $216-$270.
+            </p>
+            <p><strong>Recurring Options:</strong> Affect pricing based on the frequency of service. Recurring services often have discounted rates compared to one-time services.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="mb-8 border-b border-gray-200">
+      <nav class="flex -mb-px space-x-8">
+        <a href="#api-keys" class="flex items-center px-1 py-2 text-sm font-medium text-blue-600 border-b-2 border-blue-500" id="api-keys-tab">
+          <i data-lucide="key" class="w-4 h-4 mr-2 shrink-0"></i>
+          API Keys
+        </a>
+        <a href="#pricing-parameters" class="flex items-center px-1 py-2 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 hover:border-gray-300" id="pricing-parameters-tab">
+          <i data-lucide="dollar-sign" class="w-4 h-4 mr-2 shrink-0"></i>
+          Pricing Parameters
+        </a>
+      </nav>
+    </div>
+
+    <!-- Tab Content -->
+    <div id="api-keys-content">
+      <!-- API Keys Section -->
+      <div class="bg-white border border-gray-200 rounded-t-lg shadow-sm">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <div class="flex items-center justify-center w-8 h-8 mr-2 text-blue-600 bg-blue-100 rounded-full">
+                <i data-lucide="key" class="w-5 h-5 text-blue-600 shrink-0"></i>
+              </div>
+              <h2 class="text-lg font-medium text-gray-900">API Keys</h2>
+            </div>
+            <button type="button" id="generate-key-btn" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+              <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+              Generate New Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Generate New Key Form (Hidden by default) -->
+        <div id="generate-key-form" class="hidden p-6 border-t border-gray-200 bg-blue-50">
+          <div class="w-full">
+            <div class="space-y-6">
+              <!-- Key Name -->
+              <div>
+                <label for="key-name" class="block mb-2 text-sm font-medium text-gray-700">Key Name</label>
+                <input type="text" id="key-name" name="key_name" placeholder="e.g. Production API Key" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              </div>
+
+              <!-- Key Type -->
+              <div>
+                <label class="block mb-3 text-sm font-medium text-gray-700">Key Type</label>
+                <div class="flex justify-start space-x-3">
+                  <label class="flex items-center">
+                    <input type="radio" name="key_type" value="production" checked class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                    <span class="ml-3 text-sm text-gray-700">Live Key</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="radio" name="key_type" value="test" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                    <span class="ml-3 text-sm text-gray-700">Test Key</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="radio" name="key_type" value="webhook" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                    <span class="ml-3 text-sm text-gray-700">Webhook Secret</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex justify-end pt-4 space-x-3">
+                <button type="button" id="cancel-generate-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  Cancel
+                </button>
+                <button type="button" id="generate-key-submit-btn" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  Generate Key
+                </button>
+              </div>
+              
+              <!-- Hidden form for submission -->
+              <%= form_with url: agency_domain_generate_api_key_path, method: :post, id: "generate-key-form-submit", class: "hidden" do |f| %>
+                <%= hidden_field_tag :api_key_name, nil, id: "hidden-key-name" %>
+                <%= hidden_field_tag :api_key_type, nil, id: "hidden-key-type" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <% if @api_keys.any? %>
+            <% @api_keys.each do |api_key| %>
+              <div class="p-4 border border-gray-200 rounded-lg">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center">
+                    <h3 class="text-sm font-medium text-gray-900"><%= api_key.display_name %></h3>
+                    <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= api_key.status_badge_class %>">
+                      <%= api_key.status_text %>
+                    </span>
+                  </div>
+                  <%= button_to agency_domain_delete_api_key_path(api_key), 
+                      method: :delete, 
+                      class: "text-gray-500 hover:text-red-600",
+                      data: { confirm: "Are you sure you want to revoke this API key? This action cannot be undone." } do %>
+                    <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+                  <% end %>
+                </div>
+                <div class="relative mb-2">
+                  <div class="flex items-center border border-gray-300 rounded bg-gray-50">
+                    <input type="<%= api_key.revoked? ? 'text' : 'password' %>" value="<%= api_key.revoked? ? 'Key has been revoked' : api_key.full_key %>" readonly class="flex-1 px-3 py-2 font-mono text-sm text-gray-900 bg-transparent border-0 focus:outline-none focus:ring-0" id="api-key-<%= api_key.id %>">
+                    <div class="flex items-center px-3 space-x-2">
+                      <button type="button" class="p-1 text-gray-400 hover:text-gray-600 toggle-visibility" data-target="api-key-<%= api_key.id %>">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                      </button>
+                      <button type="button" class="p-1 text-gray-400 hover:text-gray-600 copy-key" data-target="api-key-<%= api_key.id %>">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p class="text-xs text-gray-500">
+                  Created: <%= api_key.created_at.strftime("%b %d, %Y, %I:%M %p") %>
+                  <% if api_key.last_used_at %>
+                    • Last used: <%= api_key.last_used_at.strftime("%b %d, %Y, %I:%M %p") %>
+                  <% end %>
+                </p>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="py-8 text-center">
+              <i data-lucide="key" class="w-12 h-12 mx-auto mb-4 text-gray-400"></i>
+              <h3 class="mb-2 text-lg font-medium text-gray-900">No API Keys</h3>
+              <p class="text-gray-500">You haven't generated any API keys yet. Click "Generate New Key" to get started.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- API Key Security Information -->
+      <div class="p-4 border border-gray-200 rounded-b-lg shadow bg-gray-50">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <i data-lucide="info" class="flex-shrink-0 w-5 h-5 text-blue-600"></i>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-gray-800">API Key Security</h3>
+            <div class="mt-2 text-sm text-gray-700">
+              <p class="mb-2">Keep your API keys secure and do not share them publicly. If a key is compromised, generate a new one and delete the old key.</p>
+              <p><strong>Key Types:</strong> Use test keys for development and testing. Live keys are for production use. Webhook secrets are used to verify webhook requests from our servers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   
+
+ 
+    <!-- Pricing Parameters Content (Hidden by default) -->
+    <div id="pricing-parameters-content" class="hidden">
+      <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+          <div class="flex items-center">
+            <i data-lucide="dollar-sign" class="w-6 h-6 mr-3 text-green-600"></i>
+            <h2 class="text-xl font-semibold text-gray-900">Pricing Parameters</h2>
+          </div>
+          <div class="flex space-x-3">
+            <button type="button" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+              <i data-lucide="table" class="w-4 h-4 mr-2"></i>
+              View Pricing Matrix
+            </button>
+            <button type="button" id="add-parameter-btn" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+              <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+                Add Parameter
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Parameter Form (Hidden by default) -->
+        <div id="add-parameter-form" class="hidden p-6 border-b border-gray-200 bg-blue-50">
+          <div class="w-full p-6">
+            <h3 class="mb-6 text-lg font-medium text-gray-900">Add New Pricing Parameter</h3>
+            
+            <!-- Parameter Details -->
+            <div class="grid grid-cols-1 gap-6 mb-6 md:grid-cols-2">
+              <div>
+                <label for="parameter-name" class="block mb-2 text-sm font-medium text-gray-700">Parameter Name *</label>
+                <input type="text" id="parameter-name" placeholder="e.g. Property Type" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              </div>
+              <div>
+                <label for="parameter-description" class="block mb-2 text-sm font-medium text-gray-700">Description</label>
+                <input type="text" id="parameter-description" placeholder="e.g. Type of property affecting pricing" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              </div>
+            </div>
+
+            <!-- Parameter Values -->
+            <div class="mb-6">
+              <label class="block mb-3 text-sm font-medium text-gray-700">Parameter Values *</label>
+              <div id="parameter-values-container">
+                <div class="flex flex-row items-center justify-between gap-4 mb-3 parameter-value-row">
+                  <div class="w-full">
+                    <input type="text" placeholder="Value name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg parameter-value-name focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  </div>
+                  <div class="w-full">
+                    <input type="text" placeholder="Value description" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg parameter-value-description focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  </div>
+                  <div class="flex items-center">
+                    <button type="button" class="p-2 text-gray-500 remove-value-btn hover:text-red-600">
+                      <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="add-value-btn" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg bg-gray-50 hover:bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
+                  Add Another Value
+              </button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end pt-4 space-x-3">
+              <button type="button" id="cancel-parameter-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                Cancel
+              </button>
+              <button type="button" id="add-parameter-submit-btn" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                Add Parameter
+              </button>
+            </div>
+            
+            <!-- Hidden form for submission -->
+            <%= form_with url: agency_domain_create_pricing_parameter_path, method: :post, id: "add-parameter-form-submit", class: "hidden" do |f| %>
+              <%= f.hidden_field :parameter_name, id: "hidden-parameter-name" %>
+              <%= f.hidden_field :parameter_description, id: "hidden-parameter-description" %>
+              <%= f.hidden_field :parameter_values, id: "hidden-parameter-values" %>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Pricing Parameters List -->
+        <div class="p-6">
+          <% if @pricing_parameters.any? %>
+            <div class="space-y-6">
+              <% @pricing_parameters.each do |parameter| %>
+                <div class="bg-white border border-gray-200 rounded-lg" data-parameter-id="<%= parameter.id %>">
+                  <!-- Parameter Header -->
+                  <div class="flex items-center justify-between p-6 bg-gray-50">
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900"><%= parameter.display_name %></h3>
+                      <p class="mt-1 text-sm text-gray-500"><%= parameter.description %></p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <button type="button" class="p-1 text-gray-500 edit-parameter-btn hover:text-blue-600" data-parameter-id="<%= parameter.id %>">
+                        <i data-lucide="pencil" class="w-5 h-5 shrink-0"></i>
+                      </button>
+                      <%= button_to agency_domain_delete_pricing_parameter_path(parameter), 
+                          method: :delete, 
+                          class: "text-gray-500 hover:text-red-600 p-1",
+                          data: { confirm: "Are you sure you want to archive this pricing parameter?" } do %>
+                        <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+                      <% end %>
+                    </div>
+                  </div>
+                  
+                  <!-- Values Section -->
+                  <% if parameter.pricing_parameter_values.any? %>
+                    <div class="p-6">
+                      <h4 class="mb-3 text-base font-medium text-gray-900">Values</h4>
+                      <div class="space-y-3">
+                        <% parameter.pricing_parameter_values.ordered.each do |value| %>
+                          <div class="p-4 border border-gray-100 rounded-lg bg-gray-50">
+                            <h5 class="text-base font-medium text-gray-900"><%= value.display_name %></h5>
+                            <p class="mt-1 text-sm text-gray-500"><%= value.description %></p>
+                          </div>
+                        <% end %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+                
+                <!-- Edit Form (Hidden by default) -->
+                <div class="hidden p-6 bg-white border border-gray-200 rounded-lg edit-parameter-form" data-parameter-id="<%= parameter.id %>">
+                  <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-medium text-gray-900">Edit Pricing Parameter</h3>
+                    <button type="button" class="p-1 text-gray-500 cancel-edit-btn hover:text-gray-700" data-parameter-id="<%= parameter.id %>">
+                      <i data-lucide="x" class="w-5 h-5 shrink-0"></i>
+                    </button>
+                  </div>
+                  
+                  <!-- Parameter Details -->
+                  <div class="grid grid-cols-1 gap-6 mb-6 md:grid-cols-2">
+                    <div>
+                      <label for="edit-parameter-name-<%= parameter.id %>" class="block mb-2 text-sm font-medium text-gray-700">Parameter name</label>
+                      <input type="text" id="edit-parameter-name-<%= parameter.id %>" value="<%= parameter.name %>" placeholder="Parameter name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="relative">
+                      <label for="edit-parameter-description-<%= parameter.id %>" class="block mb-2 text-sm font-medium text-gray-700">Parameter description</label>
+                      <input type="text" id="edit-parameter-description-<%= parameter.id %>" value="<%= parameter.description %>" placeholder="Parameter description" class="w-full px-3 py-2 pr-10 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                      <button type="button" class="absolute text-gray-400 copy-description-btn right-2 top-8 hover:text-gray-600">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Parameter Values -->
+                  <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                      <label class="block text-sm font-medium text-gray-700">Values</label>
+                      <button type="button" class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg add-edit-value-btn bg-gray-50 hover:bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" data-parameter-id="<%= parameter.id %>">
+                        <i data-lucide="plus" class="w-5 h-5 shrink-0"></i>
+                          Add Value
+                      </button>
+                    </div>
+                    <div id="edit-parameter-values-<%= parameter.id %>" class="space-y-3">
+                      <% parameter.pricing_parameter_values.ordered.each_with_index do |value, index| %>
+                        <div class="flex items-center gap-4 edit-value-row">
+                          <div class="flex-1">
+                            <label class="block mb-1 text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" value="<%= value.name %>" placeholder="Value name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg edit-value-name focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                          </div>
+                          <div class="flex-1">
+                            <label class="block mb-1 text-sm font-medium text-gray-700">Description</label>
+                            <input type="text" value="<%= value.description %>" placeholder="Value description" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg edit-value-description focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                          </div>
+                          <div class="flex items-end">
+                            <button type="button" class="p-2 text-gray-500 remove-edit-value-btn hover:text-red-600">
+                              <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+                            </button>
+                          </div>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="flex justify-end pt-4 space-x-3">
+                    <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg cancel-edit-btn hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" data-parameter-id="<%= parameter.id %>">
+                      Cancel
+                    </button>
+                    <button type="button" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg save-parameter-btn hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" data-parameter-id="<%= parameter.id %>">
+                      Save Changes
+                    </button>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="py-8 text-center">
+              <i data-lucide="dollar-sign" class="w-12 h-12 mx-auto mb-4 text-gray-400"></i>
+              <h3 class="mb-2 text-lg font-medium text-gray-900">No Pricing Parameters</h3>
+              <p class="text-gray-500">You haven't created any pricing parameters yet. Click "+ Add Parameter" to get started.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const apiKeysTab = document.getElementById('api-keys-tab');
+  const pricingParametersTab = document.getElementById('pricing-parameters-tab');
+  const apiKeysContent = document.getElementById('api-keys-content');
+  const pricingParametersContent = document.getElementById('pricing-parameters-content');
+  
+  // Check for anchor in URL and show appropriate tab
+  const hash = window.location.hash;
+  if (hash === '#pricing-parameters') {
+    showTab('pricing-parameters');
+  } else {
+    showTab('api-keys'); // Default to API keys tab
+  }
+  
+  // Generate Key Form Elements
+  const generateKeyBtn = document.getElementById('generate-key-btn');
+  const addThirdPartyKeyBtn = document.getElementById('add-third-party-key-btn');
+  const generateKeyForm = document.getElementById('generate-key-form');
+  const addThirdPartyKeyForm = document.getElementById('add-third-party-key-form');
+  const cancelGenerateBtn = document.getElementById('cancel-generate-btn');
+  const generateKeySubmitBtn = document.getElementById('generate-key-submit-btn');
+
+  // Generate Key Form Toggle
+  generateKeyBtn.addEventListener('click', function() {
+    generateKeyForm.classList.toggle('hidden');
+  });
+
+  cancelGenerateBtn.addEventListener('click', function() {
+    generateKeyForm.classList.add('hidden');
+    // Reset form
+    document.getElementById('key-name').value = '';
+    document.querySelector('input[name="key_type"][value="production"]').checked = true;
+  });
+
+  generateKeySubmitBtn.addEventListener('click', function() {
+    const keyName = document.getElementById('key-name').value.trim();
+    const keyType = document.querySelector('input[name="key_type"]:checked').value;
+    
+    if (!keyName) {
+      alert('Please enter a key name');
+      return;
+    }
+    
+    // Set the hidden form values
+    document.getElementById('hidden-key-name').value = keyName;
+    document.getElementById('hidden-key-type').value = keyType;
+    
+    // Submit the form
+    document.getElementById('generate-key-form-submit').submit();
+  });
+
+  // Tab switching functionality
+  apiKeysTab.addEventListener('click', function(e) {
+    e.preventDefault();
+    showTab('api-keys');
+    window.location.hash = 'api-keys';
+  });
+
+  pricingParametersTab.addEventListener('click', function(e) {
+    e.preventDefault();
+    showTab('pricing-parameters');
+    window.location.hash = 'pricing-parameters';
+  });
+
+  function showTab(tabName) {
+    // Update tab styles
+    if (tabName === 'api-keys') {
+      apiKeysTab.classList.add('border-blue-500', 'text-blue-600');
+      apiKeysTab.classList.remove('border-transparent', 'text-gray-500');
+      pricingParametersTab.classList.remove('border-blue-500', 'text-blue-600');
+      pricingParametersTab.classList.add('border-transparent', 'text-gray-500');
+      
+      // Show content
+      apiKeysContent.classList.remove('hidden');
+      pricingParametersContent.classList.add('hidden');
+    } else {
+      pricingParametersTab.classList.add('border-blue-500', 'text-blue-600');
+      pricingParametersTab.classList.remove('border-transparent', 'text-gray-500');
+      apiKeysTab.classList.remove('border-blue-500', 'text-blue-600');
+      apiKeysTab.classList.add('border-transparent', 'text-gray-500');
+      
+      // Show content
+      pricingParametersContent.classList.remove('hidden');
+      apiKeysContent.classList.add('hidden');
+    }
+  }
+
+  // Toggle visibility functionality
+  document.querySelectorAll('.toggle-visibility').forEach(function(toggleBtn) {
+    toggleBtn.addEventListener('click', function() {
+      const targetId = this.getAttribute('data-target');
+      const inputField = document.getElementById(targetId);
+      const icon = this.querySelector('i');
+      
+      if (inputField.type === 'password') {
+        inputField.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        inputField.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      
+      // Reinitialize Lucide icons
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  });
+
+  // Copy functionality
+  document.querySelectorAll('.copy-key').forEach(function(copyBtn) {
+    copyBtn.addEventListener('click', function() {
+      const targetId = this.getAttribute('data-target');
+      const inputField = document.getElementById(targetId);
+      const keyValue = inputField.value;
+      
+      // Function to show success feedback
+      function showSuccessFeedback() {
+        const icon = copyBtn.querySelector('i');
+        const originalDataLucide = icon.getAttribute('data-lucide');
+        
+        icon.setAttribute('data-lucide', 'check');
+        copyBtn.classList.remove('text-gray-400', 'hover:text-gray-600');
+        copyBtn.classList.add('text-green-600');
+        
+        // Reinitialize Lucide icons
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+        
+        setTimeout(function() {
+          icon.setAttribute('data-lucide', originalDataLucide);
+          copyBtn.classList.remove('text-green-600');
+          copyBtn.classList.add('text-gray-400', 'hover:text-gray-600');
+          
+          // Reinitialize Lucide icons again
+          if (window.lucide) {
+            window.lucide.createIcons();
+          }
+        }, 2000);
+      }
+      
+      // Try modern clipboard API first
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(keyValue).then(function() {
+          showSuccessFeedback();
+        }).catch(function(err) {
+          console.error('Failed to copy: ', err);
+          // Fallback to old method
+          fallbackCopyTextToClipboard(keyValue, showSuccessFeedback);
+        });
+      } else {
+        // Fallback for older browsers
+        fallbackCopyTextToClipboard(keyValue, showSuccessFeedback);
+      }
+    });
+  });
+  
+  // Fallback copy function for older browsers
+  function fallbackCopyTextToClipboard(text, callback) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.top = '0';
+    textArea.style.left = '0';
+    textArea.style.position = 'fixed';
+    textArea.style.opacity = '0';
+    
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+      const successful = document.execCommand('copy');
+      if (successful && callback) {
+        callback();
+      }
+    } catch (err) {
+      console.error('Fallback: Oops, unable to copy', err);
+    }
+    
+    document.body.removeChild(textArea);
+  }
+
+  // Pricing Parameters Form Elements
+  const addParameterBtn = document.getElementById('add-parameter-btn');
+  const addParameterForm = document.getElementById('add-parameter-form');
+  const cancelParameterBtn = document.getElementById('cancel-parameter-btn');
+  const addParameterSubmitBtn = document.getElementById('add-parameter-submit-btn');
+  const addValueBtn = document.getElementById('add-value-btn');
+  const parameterValuesContainer = document.getElementById('parameter-values-container');
+
+  // Add Parameter Form Toggle
+  if (addParameterBtn) {
+    addParameterBtn.addEventListener('click', function() {
+      addParameterForm.classList.toggle('hidden');
+    });
+  }
+
+  if (cancelParameterBtn) {
+    cancelParameterBtn.addEventListener('click', function() {
+      addParameterForm.classList.add('hidden');
+      // Reset form
+      document.getElementById('parameter-name').value = '';
+      document.getElementById('parameter-description').value = '';
+      // Reset parameter values
+      const valueRows = parameterValuesContainer.querySelectorAll('.parameter-value-row');
+      valueRows.forEach((row, index) => {
+        if (index === 0) {
+          // Keep first row but clear it
+          row.querySelector('.parameter-value-name').value = '';
+          row.querySelector('.parameter-value-description').value = '';
+        } else {
+          // Remove additional rows
+          row.remove();
+        }
+      });
+    });
+  }
+
+  // Add Value Row
+  if (addValueBtn) {
+    addValueBtn.addEventListener('click', function() {
+      const newRow = document.createElement('div');
+      newRow.className = 'parameter-value-row flex flex-row items-center justify-between gap-4 mb-3';
+      newRow.innerHTML = `
+        <div class="w-full">
+          <input type="text" placeholder="Value name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg parameter-value-name focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div class="w-full">
+          <input type="text" placeholder="Value description" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg parameter-value-description focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div class="flex items-center">
+          <button type="button" class="p-2 text-gray-500 remove-value-btn hover:text-red-600">
+            <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+          </button>
+        </div>
+      `;
+      parameterValuesContainer.appendChild(newRow);
+      
+      // Reinitialize Lucide icons for the new row
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  }
+
+  // Remove Value Row
+  if (parameterValuesContainer) {
+    parameterValuesContainer.addEventListener('click', function(e) {
+      if (e.target.closest('.remove-value-btn')) {
+        const row = e.target.closest('.parameter-value-row');
+        const allRows = parameterValuesContainer.querySelectorAll('.parameter-value-row');
+        
+        // Don't remove if it's the last row
+        if (allRows.length > 1) {
+          row.remove();
+        }
+      }
+    });
+  }
+
+  // Submit Parameter Form
+  if (addParameterSubmitBtn) {
+    addParameterSubmitBtn.addEventListener('click', function() {
+      const parameterName = document.getElementById('parameter-name').value.trim();
+      const parameterDescription = document.getElementById('parameter-description').value.trim();
+      
+      if (!parameterName) {
+        alert('Please enter a parameter name');
+        return;
+      }
+      
+      if (!parameterDescription) {
+        alert('Please enter a parameter description');
+        return;
+      }
+      
+      // Collect parameter values
+      const valueRows = parameterValuesContainer.querySelectorAll('.parameter-value-row');
+      const parameterValues = [];
+      
+      valueRows.forEach(row => {
+        const name = row.querySelector('.parameter-value-name').value.trim();
+        const description = row.querySelector('.parameter-value-description').value.trim();
+        
+        if (name && description) {
+          parameterValues.push({ name: name, description: description });
+        }
+      });
+      
+      if (parameterValues.length === 0) {
+        alert('Please add at least one parameter value');
+        return;
+      }
+      
+      // Set the hidden form values
+      document.getElementById('hidden-parameter-name').value = parameterName;
+      document.getElementById('hidden-parameter-description').value = parameterDescription;
+      document.getElementById('hidden-parameter-values').value = JSON.stringify(parameterValues);
+      
+      // Submit the form
+      document.getElementById('add-parameter-form-submit').submit();
+    });
+  }
+
+  // Edit Parameter Functionality
+  document.querySelectorAll('.edit-parameter-btn').forEach(function(editBtn) {
+    editBtn.addEventListener('click', function() {
+      const parameterId = this.getAttribute('data-parameter-id');
+      const parameterCard = this.closest('.bg-white.border.border-gray-200.rounded-lg');
+      const editForm = document.querySelector(`.edit-parameter-form[data-parameter-id="${parameterId}"]`);
+      
+      // Hide the parameter card and show the edit form
+      parameterCard.classList.add('hidden');
+      editForm.classList.remove('hidden');
+    });
+  });
+
+  // Cancel Edit Functionality
+  document.querySelectorAll('.cancel-edit-btn').forEach(function(cancelBtn) {
+    cancelBtn.addEventListener('click', function() {
+      const parameterId = this.getAttribute('data-parameter-id');
+      const editForm = this.closest('.edit-parameter-form');
+      const parameterCard = document.querySelector(`.bg-white.border.border-gray-200.rounded-lg[data-parameter-id="${parameterId}"]:not(.edit-parameter-form)`);
+      
+      if (parameterCard) {
+        // Hide the edit form and show the parameter card
+        editForm.classList.add('hidden');
+        parameterCard.classList.remove('hidden');
+      }
+    });
+  });
+
+  // Add Value in Edit Form
+  document.querySelectorAll('.add-edit-value-btn').forEach(function(addBtn) {
+    addBtn.addEventListener('click', function() {
+      const parameterId = this.getAttribute('data-parameter-id');
+      const valuesContainer = document.getElementById(`edit-parameter-values-${parameterId}`);
+      
+      const newRow = document.createElement('div');
+      newRow.className = 'edit-value-row flex items-center gap-4';
+      newRow.innerHTML = `
+        <div class="flex-1">
+          <label class="block mb-1 text-sm font-medium text-gray-700">Name</label>
+          <input type="text" placeholder="Value name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg edit-value-name focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div class="flex-1">
+          <label class="block mb-1 text-sm font-medium text-gray-700">Description</label>
+          <input type="text" placeholder="Value description" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg edit-value-description focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div class="flex items-end">
+          <button type="button" class="p-2 text-gray-500 remove-edit-value-btn hover:text-red-600">
+            <i data-lucide="trash" class="w-5 h-5 shrink-0"></i>
+          </button>
+        </div>
+      `;
+      valuesContainer.appendChild(newRow);
+      
+      // Reinitialize Lucide icons for the new row
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  });
+
+  // Remove Value in Edit Form
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.remove-edit-value-btn')) {
+      const row = e.target.closest('.edit-value-row');
+      const container = row.closest('.space-y-3');
+      const allRows = container.querySelectorAll('.edit-value-row');
+      
+      // Don't remove if it's the last row
+      if (allRows.length > 1) {
+        row.remove();
+      }
+    }
+  });
+
+  // Save Parameter Changes
+  document.querySelectorAll('.save-parameter-btn').forEach(function(saveBtn) {
+    saveBtn.addEventListener('click', function() {
+      const parameterId = this.getAttribute('data-parameter-id');
+      const parameterName = document.getElementById(`edit-parameter-name-${parameterId}`).value.trim();
+      const parameterDescription = document.getElementById(`edit-parameter-description-${parameterId}`).value.trim();
+      
+      if (!parameterName) {
+        alert('Please enter a parameter name');
+        return;
+      }
+      
+      if (!parameterDescription) {
+        alert('Please enter a parameter description');
+        return;
+      }
+      
+      // Collect parameter values
+      const valuesContainer = document.getElementById(`edit-parameter-values-${parameterId}`);
+      const valueRows = valuesContainer.querySelectorAll('.edit-value-row');
+      const parameterValues = [];
+      
+      valueRows.forEach(row => {
+        const name = row.querySelector('.edit-value-name').value.trim();
+        const description = row.querySelector('.edit-value-description').value.trim();
+        
+        if (name && description) {
+          parameterValues.push({ name: name, description: description });
+        }
+      });
+      
+      if (parameterValues.length === 0) {
+        alert('Please add at least one parameter value');
+        return;
+      }
+      
+      // Create and submit form
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/agency/domain/update-pricing-parameter/${parameterId}`;
+      
+      // Add CSRF token
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+      const csrfInput = document.createElement('input');
+      csrfInput.type = 'hidden';
+      csrfInput.name = 'authenticity_token';
+      csrfInput.value = csrfToken;
+      form.appendChild(csrfInput);
+      
+      // Add method override for PATCH
+      const methodInput = document.createElement('input');
+      methodInput.type = 'hidden';
+      methodInput.name = '_method';
+      methodInput.value = 'patch';
+      form.appendChild(methodInput);
+      
+      // Add parameter data
+      const nameInput = document.createElement('input');
+      nameInput.type = 'hidden';
+      nameInput.name = 'parameter_name';
+      nameInput.value = parameterName;
+      form.appendChild(nameInput);
+      
+      const descInput = document.createElement('input');
+      descInput.type = 'hidden';
+      descInput.name = 'parameter_description';
+      descInput.value = parameterDescription;
+      form.appendChild(descInput);
+      
+      const valuesInput = document.createElement('input');
+      valuesInput.type = 'hidden';
+      valuesInput.name = 'parameter_values';
+      valuesInput.value = JSON.stringify(parameterValues);
+      form.appendChild(valuesInput);
+      
+      document.body.appendChild(form);
+      form.submit();
+    });
+  });
+
+  // Copy Description Functionality
+  document.querySelectorAll('.copy-description-btn').forEach(function(copyBtn) {
+    copyBtn.addEventListener('click', function() {
+      const input = this.previousElementSibling;
+      const text = input.value;
+      
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          // Show success feedback
+          const icon = copyBtn.querySelector('i');
+          const originalDataLucide = icon.getAttribute('data-lucide');
+          
+          icon.setAttribute('data-lucide', 'check');
+          copyBtn.classList.remove('text-gray-400', 'hover:text-gray-600');
+          copyBtn.classList.add('text-green-600');
+          
+          if (window.lucide) {
+            window.lucide.createIcons();
+          }
+          
+          setTimeout(function() {
+            icon.setAttribute('data-lucide', originalDataLucide);
+            copyBtn.classList.remove('text-green-600');
+            copyBtn.classList.add('text-gray-400', 'hover:text-gray-600');
+            
+            if (window.lucide) {
+              window.lucide.createIcons();
+            }
+          }, 2000);
+        });
+      }
+    });
+  });
+});
+</script> 

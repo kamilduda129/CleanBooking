@@ -1,0 +1,340 @@
+<div class="p-4 sm:p-6 max-w-7xl mx-auto">
+  <nav class="mb-2 text-sm text-gray-500">
+    <a href="/agency/dashboard" class="hover:underline">Dashboard</a>
+    <span class="mx-1">/</span>
+    <span class="font-medium text-gray-700">Bookings</span>
+  </nav>
+  <h1 class="mb-1 text-xl sm:text-2xl font-bold">Bookings</h1>
+  <p class="mb-6 text-gray-500">Manage all customer bookings</p>
+
+  <div class="p-4 sm:p-6 mb-8 bg-white border border-gray-100 shadow-sm rounded-2xl">
+    <!-- Search and Filter Section -->
+    <div class="flex flex-col gap-4 mb-6">
+      <!-- Search Bar and New Booking Button Row -->
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div class="flex-1">
+          <%= form_with url: agency_bookings_path, method: :get, local: true, class: "flex flex-col sm:flex-row items-start sm:items-center gap-3" do |f| %>
+            <div class="relative w-full sm:w-64">
+              <%= f.text_field :q, value: @query, placeholder: "Search bookings...", class: "pl-10 pr-4 py-2 border border-gray-300 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+              <span class="absolute left-3 top-2.5 text-gray-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+                </svg>
+              </span>
+            </div>
+          <% end %>
+        </div>
+        <a href="/agency/bookings/new" class="w-full sm:w-auto px-5 py-2 font-medium text-center text-white transition bg-blue-600 rounded-xl hover:bg-blue-700 whitespace-nowrap">
+          <span class="hidden sm:inline">New Booking</span>
+          <span class="sm:hidden">New</span>
+        </a>
+      </div>
+
+      <!-- Status Filters -->
+      <div class="flex flex-wrap gap-2">
+        <% statuses = [
+          ["All", nil],
+          ["Confirmed", "confirmed"],
+          ["Pending", "pending"],
+          ["Completed", "completed"],
+          ["Cancelled", "cancelled"]
+        ] %>
+        <% statuses.each do |label, value| %>
+          <%= button_tag label,
+            name: "status",
+            value: value,
+            type: :submit,
+            form: "search-form",
+            class: "px-3 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap " +
+              (params[:status].to_s == value.to_s || (value.nil? && params[:status].blank?) ? "bg-blue-50 text-blue-700" : "text-gray-700 hover:bg-gray-100") %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="hidden lg:block overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-xs font-medium text-left text-gray-500 uppercase">Booking ID</th>
+            <th class="px-6 py-3 text-xs font-medium text-center text-gray-500 uppercase">Customer</th>
+            <th class="px-6 py-3 text-xs font-medium text-center text-gray-500 uppercase">Service</th>
+            <th class="px-6 py-3 text-xs font-medium text-center text-gray-500 uppercase">Date & Time</th>
+            <th class="px-6 py-3 text-xs font-medium text-center text-gray-500 uppercase">Cleaner</th>
+            <th class="px-6 py-3 text-xs font-medium text-center text-gray-500 uppercase">Status</th>
+            <th class="px-6 py-3 text-xs font-medium text-left text-gray-500 uppercase">Value</th>
+            <th class="px-6 py-3 text-xs font-medium text-right text-gray-500 uppercase">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @bookings.present? %>
+            <% @bookings.each do |booking| %>
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-6 py-4 text-gray-700"><a href="#"><%= "B-#{booking.id}" %></a></td>
+                <td class="px-6 py-4 text-center text-gray-700"><%= booking.customer&.display_name %></td>
+                <td class="px-6 py-4 text-center text-gray-700"><%= booking.service&.name %></td>
+                <td class="px-6 py-4 text-center text-gray-700">
+                  <%= booking.scheduled_date&.strftime('%Y-%m-%d') %><br>
+                  <% if booking.scheduled_hour.present? && booking.scheduled_minute.present? %>
+                    <% start_time = Time.parse("#{booking.scheduled_hour}:#{booking.scheduled_minute}") %>
+                    <%= start_time.strftime('%I:%M %p') %>
+                    <% if booking.duration_option.present? %>
+                      - <%= (start_time + booking.duration_option.to_i.hours).strftime('%I:%M %p') %>
+                    <% else %>
+                      - <%= (start_time + 2.hours).strftime('%I:%M %p') %>
+                    <% end %>
+                  <% else %>
+                    N/A
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-center text-gray-700"><%= booking.cleaner&.name || 'Unassigned' %></td>
+                <td class="px-6 py-4 text-center">
+                  <% status_class = case booking.status
+                    when 'confirmed' then 'bg-green-100 text-green-700'
+                    when 'pending' then 'bg-yellow-100 text-yellow-700'
+                    when 'completed' then 'bg-blue-100 text-blue-700'
+                    when 'cancelled' then 'bg-red-100 text-red-700'
+                    else 'bg-gray-100 text-gray-700'
+                  end %>
+                  <span class="px-3 py-1 rounded-full text-xs font-medium <%= status_class %>">
+                    <%= booking.status&.titleize %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-left text-gray-700">$<%= number_with_delimiter(booking.total_price) %></td>
+                <td class="px-6 py-4 text-right">
+                  <div x-data="{ open: false }" class="relative inline-block text-left">
+                    <button @click="open = !open" @keydown.escape="open = false" class="p-2 rounded hover:bg-gray-100 focus:outline-none" title="Actions" type="button">
+                      <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                    </button>
+                    <div
+                      x-show="open"
+                      @click.away="open = false"
+                      x-transition
+                      class="absolute right-0 z-20 w-48 py-2 mt-2 bg-white border border-gray-100 shadow-lg rounded-xl"
+                      style="min-width: 12rem;"
+                    >
+                      <a href="<%= edit_agency_booking_path(booking) %>" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                        <i data-lucide="edit-3" class="w-4 h-4 mr-2"></i> Edit Booking
+                      </a>
+                      <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                        <i data-lucide="calendar" class="w-4 h-4 mr-2"></i> Reschedule
+                      </a>
+                      <a href="#" class="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                        <i data-lucide="x" class="w-4 h-4 mr-2"></i> Cancel
+                      </a>
+                      <%= button_to agency_booking_path(booking),
+                            method: :delete, data: { confirm: "Are you sure?" }, form: { class: "w-full" },
+                            class: "flex items-center w-full px-4 py-2 text-red-600 hover:bg-red-50 text-sm rounded-none bg-transparent border-0 text-left" do %>
+                        <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i> Delete
+                      <% end %>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="8" class="py-8 text-center text-gray-500">No bookings found.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="lg:hidden space-y-4">
+      <% if @bookings.present? %>
+        <% @bookings.each do |booking| %>
+          <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <h3 class="font-semibold text-gray-900">B-<%= booking.id %></h3>
+                <p class="text-sm text-gray-600"><%= booking.customer&.display_name %></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <% status_class = case booking.status
+                  when 'confirmed' then 'bg-green-100 text-green-700'
+                  when 'pending' then 'bg-yellow-100 text-yellow-700'
+                  when 'completed' then 'bg-blue-100 text-blue-700'
+                  when 'cancelled' then 'bg-red-100 text-red-700'
+                  else 'bg-gray-100 text-gray-700'
+                end %>
+                <span class="px-2 py-1 rounded-full text-xs font-medium <%= status_class %>">
+                  <%= booking.status&.titleize %>
+                </span>
+                <div x-data="{ open: false }" class="relative">
+                  <button @click="open = !open" @keydown.escape="open = false" class="p-1 rounded hover:bg-gray-100 focus:outline-none" title="Actions" type="button">
+                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                  </button>
+                  <div
+                    x-show="open"
+                    @click.away="open = false"
+                    x-transition
+                    class="absolute right-0 z-20 w-40 py-2 mt-2 bg-white border border-gray-100 shadow-lg rounded-xl"
+                  >
+                    <a href="<%= edit_agency_booking_path(booking) %>" class="flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                      <i data-lucide="edit-3" class="w-4 h-4 mr-2"></i> Edit
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                      <i data-lucide="calendar" class="w-4 h-4 mr-2"></i> Reschedule
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+                      <i data-lucide="x" class="w-4 h-4 mr-2"></i> Cancel
+                    </a>
+                    <%= button_to agency_booking_path(booking),
+                          method: :delete, data: { confirm: "Are you sure?" }, form: { class: "w-full" },
+                          class: "flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 text-sm rounded-none bg-transparent border-0 text-left" do %>
+                      <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i> Delete
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="text-gray-500">Service:</span>
+                <p class="font-medium"><%= booking.service&.name %></p>
+              </div>
+              <div>
+                <span class="text-gray-500">Cleaner:</span>
+                <p class="font-medium"><%= booking.cleaner&.name || 'Unassigned' %></p>
+              </div>
+              <div>
+                <span class="text-gray-500">Date:</span>
+                <p class="font-medium"><%= booking.scheduled_date&.strftime('%Y-%m-%d') %></p>
+              </div>
+              <div>
+                <span class="text-gray-500">Time:</span>
+                <p class="font-medium">
+                  <% if booking.scheduled_hour.present? && booking.scheduled_minute.present? %>
+                    <% start_time = Time.parse("#{booking.scheduled_hour}:#{booking.scheduled_minute}") %>
+                    <%= start_time.strftime('%I:%M %p') %>
+                    <% if booking.duration_option.present? %>
+                      - <%= (start_time + booking.duration_option.to_i.hours).strftime('%I:%M %p') %>
+                    <% else %>
+                      - <%= (start_time + 2.hours).strftime('%I:%M %p') %>
+                    <% end %>
+                  <% else %>
+                    N/A
+                  <% end %>
+                </p>
+              </div>
+            </div>
+            
+            <div class="mt-3 pt-3 border-t border-gray-100">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-500 text-sm">Total Value:</span>
+                <span class="font-semibold text-lg text-gray-900">$<%= number_with_delimiter(booking.total_price) %></span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-8 text-gray-500">
+          <i data-lucide="calendar-x" class="w-12 h-12 mx-auto mb-4 text-gray-300"></i>
+          <p>No bookings found.</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Pagination -->
+    <% if @bookings.respond_to?(:current_page) %>
+      <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+        <div class="flex-1 flex justify-between sm:hidden">
+          <% if @bookings.prev_page %>
+            <%= link_to "Previous", url_for(page: @bookings.prev_page, q: @query, status: @status), 
+                class: "relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+          <% end %>
+          <% if @bookings.next_page %>
+            <%= link_to "Next", url_for(page: @bookings.next_page, q: @query, status: @status), 
+                class: "ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+          <% end %>
+        </div>
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-gray-500">
+              Showing <span class="font-medium"><%= (@bookings.current_page - 1) * @bookings.limit_value + 1 %></span> to 
+              <span class="font-medium"><%= [@bookings.current_page * @bookings.limit_value, @bookings.total_count].min %></span> of 
+              <span class="font-medium"><%= @bookings.total_count %></span> results
+            </p>
+          </div>
+          <div>
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <% if @bookings.prev_page %>
+                <%= link_to "Previous", url_for(page: @bookings.prev_page, q: @query, status: @status), 
+                    class: "relative inline-flex items-center px-4 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+              <% else %>
+                <span class="relative inline-flex items-center px-4 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 cursor-not-allowed">
+                  Previous
+                </span>
+              <% end %>
+              
+                             <% 
+                 # Smart pagination logic
+                 total_pages = @bookings.total_pages
+                 current_page = @bookings.current_page
+                 
+                 if total_pages <= 5
+                   # Show all pages if 5 or fewer
+                   pages_to_show = (1..total_pages).to_a
+                 else
+                   # Smart pagination for more than 5 pages
+                   pages_to_show = []
+                   
+                   if current_page <= 3
+                     # Near the beginning: show 1, 2, 3, 4, 5, ..., last
+                     pages_to_show = [1, 2, 3, 4, 5]
+                     pages_to_show << '...' if total_pages > 5
+                     pages_to_show << total_pages if total_pages > 5
+                   elsif current_page >= total_pages - 2
+                     # Near the end: show 1, ..., last-4, last-3, last-2, last-1, last
+                     pages_to_show = [1]
+                     pages_to_show << '...' if total_pages > 5
+                     pages_to_show += [total_pages - 4, total_pages - 3, total_pages - 2, total_pages - 1, total_pages]
+                   else
+                     # In the middle: show 1, ..., current-1, current, current+1, ..., last
+                     pages_to_show = [1]
+                     pages_to_show << '...'
+                     pages_to_show += [current_page - 1, current_page, current_page + 1]
+                     pages_to_show << '...'
+                     pages_to_show << total_pages
+                   end
+                 end
+               %>
+               
+               <% pages_to_show.each do |page| %>
+                 <% if page == '...' %>
+                   <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500">
+                     ...
+                   </span>
+                 <% elsif page == current_page %>
+                   <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-50 text-sm font-medium text-blue-600">
+                     <%= page %>
+                   </span>
+                 <% else %>
+                   <%= link_to page, url_for(page: page, q: @query, status: @status), 
+                       class: "relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+                 <% end %>
+               <% end %>
+              
+              <% if @bookings.next_page %>
+                <%= link_to "Next", url_for(page: @bookings.next_page, q: @query, status: @status), 
+                    class: "relative inline-flex items-center px-4 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+              <% else %>
+                <span class="relative inline-flex items-center px-4 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 cursor-not-allowed">
+                  Next
+                </span>
+              <% end %>
+            </nav>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Hidden form for status filters -->
+<%= form_with url: agency_bookings_path, method: :get, local: true, id: "search-form", class: "hidden" do |f| %>
+  <%= f.hidden_field :q, value: @query %>
+<% end %>

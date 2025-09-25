@@ -1,0 +1,4 @@
+kpi_cache_refresh:
+  cron: "*/15 * * * *"  
+  class: "CacheKpiDataJob"
+  queue: default
