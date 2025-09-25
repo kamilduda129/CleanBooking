@@ -30,7 +30,7 @@
               <!-- Value Type -->
               <div>
                 <label for="key-value" class="block mb-2 text-sm font-medium text-gray-700">Key Value</label>
-                <input type="text" id="key-value" name="key_value" placeholder="e.g. sk_test_4eC39HqLyjWDarjtT1zdp7dc" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <input type="text" id="key-value" name="key_value" placeholder="" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
               </div>
 
           
